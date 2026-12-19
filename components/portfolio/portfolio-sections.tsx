@@ -311,7 +311,12 @@ export function PortfolioSections() {
           <p className='font-ea-mono text-[11px] tracking-[0.18em] text-[#77716e] uppercase'>
             Showing {String(featuredProjects.length).padStart(2, '0')} of {String(PROJECTS.length).padStart(2, '0')} Featured Systems
           </p>
-          <InkButton label='Show All Projects' href='/projects' icon='right' />
+          <InkButton
+            label='Show All Projects'
+            href='/projects'
+            icon='right'
+            className='ml-auto shrink-0'
+          />
         </div>
       </section>
 
