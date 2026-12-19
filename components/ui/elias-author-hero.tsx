@@ -2431,13 +2431,13 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   margin-right: -0.05em;
 }
 
-/* The paper the portrait stands on, where the composition's desk sits on a wide screen */
+/* The paper the portrait stands on: centered behind the portrait on mobile/stacked viewports */
 .ea-figure::after {
   content: '';
   display: block;
-  width: 64cqw;
+  width: 74cqw;
   height: 60cqw;
-  margin: 3cqw 0 0 auto;
+  margin: 3cqw auto 0;
   border-radius: 10px 10px 0 0;
   background: var(--color-ea-paper);
 }
@@ -2446,7 +2446,9 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   position: absolute;
   z-index: 1;
   top: 9cqw;
-  left: -3cqw;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   height: calc(100% - 9cqw);
   width: auto;
   max-width: none;
@@ -3020,6 +3022,8 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
     z-index: 2;
     top: calc(100% - var(--ea-portrait-h));
     left: var(--ea-portrait-left);
+    right: auto;
+    margin-inline: 0;
     height: var(--ea-portrait-h);
   }
 
