@@ -7,7 +7,7 @@ import TinyTrails404 from '@/components/portfolio/tinytrails-404'
 import { PROJECTS } from '@/data/portfolio'
 
 const IS_MAINTENANCE = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === 'true'
-const DEFAULT_HOME_TITLE = 'Amitkumar Naidu — Cloud, DevOps & Full Stack Engineer'
+const DEFAULT_HOME_TITLE = 'Amitkumar Naidu | Cloud & DevOps Engineer'
 
 export function PortfolioStatusGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname()

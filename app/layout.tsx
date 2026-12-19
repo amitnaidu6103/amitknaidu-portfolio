@@ -31,7 +31,11 @@ const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATIO
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Amitkumar Naidu — Cloud, DevOps & Full Stack Engineer",
+  applicationName: "Amitkumar Naidu",
+  title: {
+    default: "Amitkumar Naidu | Cloud & DevOps Engineer",
+    template: "%s",
+  },
   description:
     "Portfolio of Amitkumar Naidu — AWS Certified Solutions Architect, DevOps & Cloud Engineer, and Java Full Stack Developer based in Mumbai, India.",
   keywords: [
@@ -51,6 +55,16 @@ export const metadata: Metadata = {
   creator: "Amitkumar Naidu",
   alternates: {
     canonical: "/",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon-16x16.png", type: "image/png", sizes: "16x16" },
+      { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+      { url: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
+      { url: "/icon.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: [{ url: "/favicon.ico" }],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
   verification: GOOGLE_SITE_VERIFICATION
     ? { google: GOOGLE_SITE_VERIFICATION }
