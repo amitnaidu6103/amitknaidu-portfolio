@@ -36,7 +36,7 @@ const HOME_JSON_LD = {
         addressLocality: 'Mumbai',
         addressCountry: 'IN',
       },
-      sameAs: [CONTACT_INFO.linkedin, 'https://github.com/amitnaidu6103'],
+      sameAs: [CONTACT_INFO.linkedin, CONTACT_INFO.github],
       knowsAbout: SKILL_GROUPS.flatMap(group => group.items.map(item => item.name)),
     },
   ],

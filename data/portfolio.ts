@@ -90,7 +90,7 @@ export const CONTACT_INFO = {
   phones: ['+91 7738076948', '+91 9820346955'],
   linkedin: 'https://linkedin.com/in/amitkumarnaidu06',
   linkedinLabel: 'linkedin.com/in/amitkumarnaidu06',
-  github: 'https://github.com',
+  github: 'https://github.com/amitnaidu6103',
   languages: ['English', 'Hindi', 'Marathi', 'Odia', 'Telugu'],
 }
 
