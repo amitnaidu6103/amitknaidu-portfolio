@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { motion } from 'motion/react'
 import { ArrowLeftIcon } from 'lucide-react'
 import { InkButton } from '@/components/ui/elias-author-hero'
+import { NavbarBrand } from '@/components/portfolio/brand-logo'
 import { MobileNavDrawer } from '@/components/portfolio/mobile-nav-drawer'
 import { ProjectCard } from '@/components/portfolio/project-card'
 import { CONTACT_INFO, PROJECTS } from '@/data/portfolio'
@@ -42,12 +43,7 @@ export function ProjectsArchive() {
     <div className='min-h-dvh bg-[#f6f4f0] font-ea-sans text-[#171412]'>
       {/* Editorial Header */}
       <header className={`${CONTAINER} flex flex-wrap items-center justify-between gap-4 border-b border-[#171412]/15 py-5`}>
-        <Link
-          href='/'
-          className='font-ea-display text-2xl font-black tracking-[-0.045em] text-[#ff4829] uppercase sm:text-3xl'
-        >
-          Naidu
-        </Link>
+        <NavbarBrand wordmark='Naidu' href='/' />
 
         <nav aria-label='Projects navigation' className='hidden flex-wrap items-center gap-x-6 gap-y-2 text-[13px] font-medium tracking-[0.06em] uppercase md:flex'>
           <Link href='/#profile' className='ea-link text-[#171412]'>

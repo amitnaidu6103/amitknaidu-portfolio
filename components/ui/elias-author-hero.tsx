@@ -19,6 +19,7 @@ import type { PointerEvent as ReactPointerEvent, ReactNode, SVGProps } from 'rea
 import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { MotionStyle, Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpIcon, ArrowUpRightIcon } from 'lucide-react'
+import { BrandMonogram } from '@/components/portfolio/brand-logo'
 import { MobileNavDrawer } from '@/components/portfolio/mobile-nav-drawer'
 
 // Joins the truthy class names; the block's classes are passed through untouched
@@ -921,8 +922,8 @@ const HeroNavbar = () => {
   return (
     <header className='ea-wrap'>
       <nav aria-label='Main' className='ea-nav'>
-        <a
-          href={BRAND.href}
+        <Link
+          href='/'
           className='ea-nav-logo font-ea-display text-ea-accent overflow-y-clip leading-none font-black tracking-[-0.045em] uppercase'
         >
           <m.span
@@ -931,9 +932,10 @@ const HeroNavbar = () => {
             animate={started ? { transform: 'translateY(0%)' } : undefined}
             transition={reveal(reduceMotion, MOTION.delays.nav, 0.9)}
           >
-            {BRAND.name}
+            <BrandMonogram className='md:hidden' />
+            <span className='hidden md:inline'>{BRAND.name}</span>
           </m.span>
-        </a>
+        </Link>
 
         <m.p
           className='ea-nav-status'

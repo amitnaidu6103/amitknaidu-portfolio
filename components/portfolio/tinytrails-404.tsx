@@ -5,6 +5,7 @@ import type { MouseEvent } from 'react'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { InkButton } from '@/components/ui/elias-author-hero'
+import { NavbarBrand } from '@/components/portfolio/brand-logo'
 import { MobileNavDrawer } from '@/components/portfolio/mobile-nav-drawer'
 import { PORTFOLIO_HERO_PROPS } from '@/data/portfolio'
 
@@ -90,13 +91,12 @@ export default function App({ mode = 'not-found', onBackHome }: TinyTrails404Pro
       <header className='tt-nav-shell relative z-30 w-full shrink-0 border-b border-[#171412]/12 bg-[#f6f4f0] font-ea-sans'>
         <div className='tt-wrap'>
           <nav aria-label='Main' className='ea-nav'>
-            <Link
+            <NavbarBrand
+              wordmark={brandName}
               href='/'
               onClick={handleHomeClick}
               className='ea-nav-logo font-ea-display overflow-y-clip leading-none font-black tracking-[-0.045em] text-[#ff4829] uppercase transition-opacity hover:opacity-85'
-            >
-              {brandName}
-            </Link>
+            />
 
             <p className='ea-nav-status'>
               <span aria-hidden className='ea-nav-status-dot' />
