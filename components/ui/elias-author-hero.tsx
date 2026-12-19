@@ -1070,9 +1070,9 @@ const AuthorIntro = () => {
         ))}
       </p>
 
-      {/* The rule is drawn left to right with a pen-stroke ease once the heading has landed */}
+      {/* The rule is drawn from center on mobile/tablet and left-to-right on desktop */}
       <m.hr
-        className='ea-intro-rule bg-ea-accent origin-left border-0'
+        className='ea-intro-rule bg-ea-accent border-0'
         initial={{ transform: 'scaleX(0)' }}
         animate={started ? { transform: 'scaleX(1)' } : undefined}
         transition={reveal(reduceMotion, start + 0.45, 0.9)}
@@ -2456,11 +2456,13 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
 
 .ea-intro {
   grid-area: intro;
+  text-align: center;
 }
 
 .ea-intro-roles {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.75em;
   font-size: 11px;
   letter-spacing: 0.2em;
@@ -2477,11 +2479,14 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
 .ea-intro-rule {
   width: 52px;
   height: 2px;
+  margin-inline: auto;
   margin-bottom: 22px;
+  transform-origin: center;
 }
 
 .ea-intro-description {
-  max-width: 260px;
+  max-width: min(360px, 100%);
+  margin-inline: auto;
   font-size: 15px;
   line-height: 1.55;
 }
@@ -3033,10 +3038,12 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
     top: calc(var(--ea-last-top) + 44 * var(--ea-u));
     left: 0;
     width: calc(250 * var(--ea-u));
+    text-align: left;
   }
 
   /* Spacing grows down the stack: label to heading, then heading to rule and rule to description */
   .ea-intro-roles {
+    justify-content: flex-start;
     gap: 0.4em 0.55em;
     font-size: max(10px, 11 * var(--ea-u));
     letter-spacing: 0.15em;
@@ -3051,11 +3058,14 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
 
   .ea-intro-rule {
     width: calc(52 * var(--ea-u));
+    margin-inline: 0;
     margin-bottom: calc(26 * var(--ea-u));
+    transform-origin: left;
   }
 
   .ea-intro-description {
     max-width: calc(240 * var(--ea-u));
+    margin-inline: 0;
     font-size: max(14px, 15.5 * var(--ea-u));
     line-height: 1.6;
     text-wrap: pretty;
