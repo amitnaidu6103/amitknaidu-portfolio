@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { InkButton } from '@/components/ui/elias-author-hero'
 import { ArchitectureDiagramFrame } from '@/components/portfolio/architecture-diagram-frame'
+import { MobileNavDrawer } from '@/components/portfolio/mobile-nav-drawer'
 import { ProjectCard } from '@/components/portfolio/project-card'
 import {
   GroupedTechStack,
@@ -102,7 +103,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
 
         <nav
           aria-label='Primary navigation'
-          className='flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] font-medium tracking-[0.06em] uppercase sm:gap-x-6 sm:text-[13px]'
+          className='hidden flex-wrap items-center gap-x-6 gap-y-2 text-[13px] font-medium tracking-[0.06em] uppercase md:flex'
         >
           <Link href='/#profile' className='ea-link text-[#171412]'>
             Profile
@@ -123,7 +124,21 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
           </Link>
         </nav>
 
-        <InkButton label='Contact' href='/#contact' icon='up-right' />
+        <div className='hidden md:block'>
+          <InkButton label='Contact' href='/#contact' icon='up-right' />
+        </div>
+
+        <MobileNavDrawer
+          brandName='Naidu'
+          brandHref='/'
+          items={[
+            { label: 'Profile', href: '/#profile' },
+            { label: 'Experience', href: '/#experience' },
+            { label: 'Projects', href: '/projects', active: true },
+            { label: 'Credentials', href: '/#credentials' },
+          ]}
+          cta={{ label: 'Contact', href: '/#contact' }}
+        />
       </header>
 
       <main className={`${CONTAINER} space-y-12 py-10 pb-16 sm:py-12 lg:space-y-20 lg:py-16 lg:pb-20`}>
@@ -138,7 +153,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
               Back to All Projects
             </Link>
 
-            <div className='flex flex-wrap items-center justify-center gap-3 md:justify-start'>
+            <div className='flex flex-wrap items-center gap-3'>
               <span className='font-ea-mono rounded-full bg-[#171412] px-3 py-1 text-[11px] font-medium tracking-[0.16em] text-[#f6f4f0] uppercase'>
                 <span className='mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#ff4829] align-middle' />
                 {projectNumber} / {totalProjects}
@@ -174,7 +189,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
               ))}
             </ul>
 
-            <div className='flex flex-wrap items-center justify-center gap-3 md:justify-start'>
+            <div className='flex flex-wrap items-center gap-3'>
               {project.githubUrl ? (
                 <InkButton label='GitHub Repo' href={project.githubUrl} icon='up-right' />
               ) : (
@@ -498,7 +513,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
 
         {/* Related Projects */}
         <section aria-labelledby='related-heading' className='border-t border-[#171412]/15 pt-10'>
-          <div className='mb-8 flex flex-col items-center justify-center gap-4 text-center md:flex-row md:items-end md:justify-between md:text-left'>
+          <div className='mb-8 flex flex-wrap items-end justify-between gap-4'>
             <div>
               <p className='font-ea-mono text-[11px] font-medium tracking-[0.22em] text-[#77716e] uppercase'>
                 <span className='text-[#ff4829]'>07</span> / Continue Exploring
@@ -525,7 +540,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
         {/* I. CASE STUDY PAGINATION FOOTER */}
         <nav
           aria-label='Project case study navigation'
-          className='flex flex-col items-center justify-center gap-4 border-t border-[#171412]/15 pt-8 md:flex-row md:justify-between'
+          className='flex flex-wrap items-center justify-between gap-4 border-t border-[#171412]/15 pt-8'
         >
           <Link href={`/projects/${prevProject.id}`} className='ea-cta'>
             <span className='ea-cta-label'>Prev: {prevProject.shortLabel}</span>

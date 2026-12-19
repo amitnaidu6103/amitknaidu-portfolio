@@ -5,6 +5,7 @@ import type { MouseEvent } from 'react'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { InkButton } from '@/components/ui/elias-author-hero'
+import { MobileNavDrawer } from '@/components/portfolio/mobile-nav-drawer'
 import { PORTFOLIO_HERO_PROPS } from '@/data/portfolio'
 
 const VIDEO_URL =
@@ -121,6 +122,18 @@ export default function App({ mode = 'not-found', onBackHome }: TinyTrails404Pro
             <div className='ea-nav-cta'>
               <InkButton label='Contact' href='/#contact' icon='up-right' />
             </div>
+
+            <div className='ea-nav-mobile'>
+              <MobileNavDrawer
+                brandName={brandName}
+                brandHref='/'
+                items={[...LEFT_LINKS, ...RIGHT_LINKS, { label: 'All Projects', href: '/projects' }]}
+                cta={{ label: 'Contact', href: '/#contact' }}
+                statusLabel={navStatus.label}
+                statusDetail={navStatus.detail}
+                onHomeNavigate={onBackHome}
+              />
+            </div>
           </nav>
         </div>
       </header>
@@ -225,37 +238,26 @@ export default function App({ mode = 'not-found', onBackHome }: TinyTrails404Pro
           margin-inline: auto;
         }
         .tt-nav-shell .ea-nav {
-          display: grid;
+          display: flex;
           width: 100%;
-          grid-template-columns: repeat(4, minmax(0, auto));
           justify-content: space-between;
           align-items: center;
-          column-gap: 6px;
-          row-gap: 6px;
-          padding-block: 14px 6px;
+          min-height: 72px;
+          padding-block: 14px;
         }
         .tt-nav-shell .ea-nav-logo {
-          grid-row: 1;
-          grid-column: 1 / -1;
-          justify-self: center;
           font-size: 28px;
         }
-        .tt-nav-shell .ea-nav-cta {
-          grid-row: 1;
-          grid-column: 1 / -1;
-          justify-self: end;
+        .tt-nav-shell .ea-nav-mobile {
+          display: flex;
+          align-items: center;
         }
-        .tt-nav-shell .ea-nav-left,
-        .tt-nav-shell .ea-nav-right {
-          display: contents;
-          list-style: none;
-          margin: 0;
-          padding: 0;
-          white-space: nowrap;
-        }
-        .tt-nav-shell .ea-nav-left > li,
-        .tt-nav-shell .ea-nav-right > li {
-          grid-row: 2;
+        @media (max-width: 767px) {
+          .tt-nav-shell .ea-nav-left,
+          .tt-nav-shell .ea-nav-right,
+          .tt-nav-shell .ea-nav-cta {
+            display: none;
+          }
         }
         @media (max-width: 1023px) {
           .tt-nav-shell .ea-nav-cta .ea-cta {
@@ -301,10 +303,11 @@ export default function App({ mode = 'not-found', onBackHome }: TinyTrails404Pro
           font-size: clamp(10.5px, 2.85vw, 13px);
           letter-spacing: 0.04em;
         }
-        @media (min-width: 640px) {
+        @media (min-width: 768px) {
           .tt-nav-shell .ea-nav {
             --ea-nav-u: calc(100vw / 1280);
             --ea-nav-gap: clamp(16px, 2.6vw, 28px);
+            display: grid;
             grid-template-columns: 1fr auto 1fr;
             grid-template-areas: 'left logo right';
             justify-content: normal;
@@ -312,13 +315,21 @@ export default function App({ mode = 'not-found', onBackHome }: TinyTrails404Pro
             height: var(--ea-nav-h);
             padding-block: 0;
           }
+          .tt-nav-shell .ea-nav-mobile {
+            display: none;
+          }
           .tt-nav-shell .ea-nav-logo {
             grid-area: logo;
+            justify-self: center;
             font-size: clamp(26px, 29 * var(--ea-nav-u), 32px);
           }
           .tt-nav-shell .ea-nav-left,
           .tt-nav-shell .ea-nav-right {
             display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            white-space: nowrap;
           }
           .tt-nav-shell .ea-nav-left {
             grid-area: left;
@@ -334,6 +345,7 @@ export default function App({ mode = 'not-found', onBackHome }: TinyTrails404Pro
           }
           .tt-nav-shell .ea-nav-cta {
             grid-area: right;
+            justify-self: end;
           }
           .tt-nav-shell .ea-nav-link {
             font-size: clamp(13px, 14 * var(--ea-nav-u), 15px);

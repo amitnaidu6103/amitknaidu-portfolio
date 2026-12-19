@@ -307,7 +307,7 @@ export function PortfolioSections() {
           ))}
         </div>
 
-        <div className='mt-10 flex flex-col items-center justify-center gap-4 border-t border-[#171412]/12 pt-8 text-center md:flex-row md:justify-between md:text-left'>
+        <div className='mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#171412]/12 pt-8'>
           <p className='font-ea-mono text-[11px] tracking-[0.18em] text-[#77716e] uppercase'>
             Showing {String(featuredProjects.length).padStart(2, '0')} of {String(PROJECTS.length).padStart(2, '0')} Featured Systems
           </p>
@@ -391,7 +391,7 @@ export function PortfolioSections() {
               </p>
 
               {/* Social & quick action InkButtons matching portfolio style */}
-              <div className='mt-7 flex flex-wrap items-center justify-center gap-3 md:justify-start'>
+              <div className='mt-7 flex flex-wrap items-center gap-3'>
                 <InkButton
                   label='LinkedIn'
                   href={CONTACT_INFO.linkedin}
@@ -505,8 +505,8 @@ export function PortfolioSections() {
           </div>
 
           {/* Footer Navigation & Copyright */}
-          <div className='mt-12 flex flex-col items-center justify-center gap-5 border-t border-[#f6f4f0]/12 pt-6 text-center md:flex-row md:justify-between md:text-left'>
-            <nav aria-label='Footer navigation' className='font-ea-mono flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] tracking-[0.16em] text-[#f6f4f0]/65 uppercase md:justify-start'>
+          <div className='mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-[#f6f4f0]/12 pt-6'>
+            <nav aria-label='Footer navigation' className='font-ea-mono flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] tracking-[0.16em] text-[#f6f4f0]/65 uppercase'>
               <a href='#profile' className='transition-colors hover:text-[#ff4829]'>Profile</a>
               <a href='#experience' className='transition-colors hover:text-[#ff4829]'>Experience</a>
               <a href='#projects' className='transition-colors hover:text-[#ff4829]'>Projects</a>

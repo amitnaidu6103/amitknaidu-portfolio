@@ -397,8 +397,8 @@ export function ProjectDetailModal({
                   </div>
                 </div>
 
-                {/* Bottom Switcher Footer: centered on mobile (<768px), split on desktop */}
-                <div className='flex flex-col items-center justify-center gap-4 border-t border-[#171412]/15 pt-6 md:flex-row md:justify-between'>
+                {/* Bottom Switcher Footer */}
+                <div className='flex flex-wrap items-center justify-between gap-4 border-t border-[#171412]/15 pt-6'>
                   {prevProject ? (
                     <button
                       type='button'
@@ -411,7 +411,7 @@ export function ProjectDetailModal({
                         <ArrowLeftIcon className='ea-cta-arrow ea-cta-arrow-in' strokeWidth={2} />
                       </span>
                     </button>
-                  ) : <span className='hidden md:block' />}
+                  ) : <span />}
 
                   <Link
                     href={`/projects/${project.id}`}

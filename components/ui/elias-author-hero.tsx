@@ -19,6 +19,7 @@ import type { PointerEvent as ReactPointerEvent, ReactNode, SVGProps } from 'rea
 import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { MotionStyle, Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpIcon, ArrowUpRightIcon } from 'lucide-react'
+import { MobileNavDrawer } from '@/components/portfolio/mobile-nav-drawer'
 
 // Joins the truthy class names; the block's classes are passed through untouched
 const cn = (...classes: Array< string | false | null | undefined >) => classes.filter(Boolean).join(' ')
@@ -984,6 +985,26 @@ const HeroNavbar = () => {
           transition={reveal(reduceMotion, MOTION.delays.nav + 0.15 + right.length * 0.08, 0.8)}
         >
           {NAV_CTA && <InkButton label={NAV_CTA.label} href={NAV_CTA.href} icon='up-right' />}
+        </m.div>
+
+        <m.div
+          className='ea-nav-mobile'
+          initial={{ opacity: 0, transform: 'translateY(8px)' }}
+          animate={started ? { opacity: 1, transform: 'translateY(0px)' } : undefined}
+          transition={reveal(reduceMotion, MOTION.delays.nav + 0.12, 0.8)}
+        >
+          <MobileNavDrawer
+            brandName={BRAND.name}
+            brandHref={BRAND.href}
+            items={[
+              ...left,
+              ...right,
+              { label: 'All Projects', href: '/projects' },
+            ]}
+            cta={NAV_CTA ?? { label: 'Contact', href: '#contact' }}
+            statusLabel={NAV_STATUS.label}
+            statusDetail={NAV_STATUS.detail}
+          />
         </m.div>
       </nav>
     </header>
@@ -1993,41 +2014,29 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
 }
 
 /**
- * Navbar below 1024px: the logo centred on the first row with the contact button at its right end, and the four
- * links spread across the second row with equal space between them (the two link lists dissolve into the grid,
- * which spaces its four columns evenly). From 1024px it becomes a single row.
+ * Navbar below 768px (mobile screens): single-row bar with logo on the left and the hamburger drawer
+ * trigger on the right. At 768px and above it switches to the centred editorial desktop row.
  */
 .ea-nav {
   container-type: inline-size;
-  display: grid;
-  grid-template-columns: repeat(4, auto);
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  row-gap: 6px;
-  padding-block: 14px 6px;
+  min-height: 72px;
+  padding-block: 14px;
 }
 
-.ea-nav-logo {
-  grid-row: 1;
-  grid-column: 1 / -1;
-  justify-self: center;
+.ea-nav-mobile {
+  display: flex;
+  align-items: center;
 }
 
-.ea-nav-cta {
-  grid-row: 1;
-  grid-column: 1 / -1;
-  justify-self: end;
-}
-
-.ea-nav-left,
-.ea-nav-right {
-  display: contents;
-  white-space: nowrap;
-}
-
-.ea-nav-left > li,
-.ea-nav-right > li {
-  grid-row: 2;
+@media (max-width: 767px) {
+  .ea-nav-left,
+  .ea-nav-right,
+  .ea-nav-cta {
+    display: none;
+  }
 }
 
 /**
@@ -2107,10 +2116,11 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
  * around it with one equal gap (--ea-nav-gap); the contact button ends on the right edge. Type and spacing
  * follow the screen only within set limits, tighter on a tablet so everything fits on the row.
  */
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .ea-nav {
     --ea-nav-u: calc(100cqw / 1280);
     --ea-nav-gap: clamp(16px, 2.6vw, 28px);
+    display: grid;
     grid-template-columns: 1fr auto 1fr;
     grid-template-areas: 'left logo right';
     justify-content: normal;
@@ -2118,13 +2128,19 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
     padding-block: 0;
   }
 
+  .ea-nav-mobile {
+    display: none;
+  }
+
   .ea-nav-logo {
     grid-area: logo;
+    justify-self: center;
   }
 
   .ea-nav-left,
   .ea-nav-right {
     display: flex;
+    white-space: nowrap;
   }
 
   .ea-nav-left {
@@ -2143,6 +2159,7 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
 
   .ea-nav-cta {
     grid-area: right;
+    justify-self: end;
   }
 
   .ea-nav-link {

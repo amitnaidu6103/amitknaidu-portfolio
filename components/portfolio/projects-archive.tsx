@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { motion } from 'motion/react'
 import { ArrowLeftIcon } from 'lucide-react'
 import { InkButton } from '@/components/ui/elias-author-hero'
+import { MobileNavDrawer } from '@/components/portfolio/mobile-nav-drawer'
 import { ProjectCard } from '@/components/portfolio/project-card'
 import { CONTACT_INFO, PROJECTS } from '@/data/portfolio'
 import type { ProjectItem } from '@/data/portfolio'
@@ -48,7 +49,7 @@ export function ProjectsArchive() {
           Naidu
         </Link>
 
-        <nav aria-label='Projects navigation' className='flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] font-medium tracking-[0.06em] uppercase sm:gap-x-6 sm:text-[13px]'>
+        <nav aria-label='Projects navigation' className='hidden flex-wrap items-center gap-x-6 gap-y-2 text-[13px] font-medium tracking-[0.06em] uppercase md:flex'>
           <Link href='/#profile' className='ea-link text-[#171412]'>
             Profile
           </Link>
@@ -67,7 +68,21 @@ export function ProjectsArchive() {
           </Link>
         </nav>
 
-        <InkButton label='Contact' href='/#contact' icon='up-right' />
+        <div className='hidden md:block'>
+          <InkButton label='Contact' href='/#contact' icon='up-right' />
+        </div>
+
+        <MobileNavDrawer
+          brandName='Naidu'
+          brandHref='/'
+          items={[
+            { label: 'Profile', href: '/#profile' },
+            { label: 'Experience', href: '/#experience' },
+            { label: 'Projects', href: '/projects', active: true },
+            { label: 'Credentials', href: '/#credentials' },
+          ]}
+          cta={{ label: 'Contact', href: '/#contact' }}
+        />
       </header>
 
       {/* Archive Hero + Filters */}
