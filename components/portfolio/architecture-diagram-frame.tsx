@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { DownloadIcon, ExpandIcon } from 'lucide-react'
+import { trackPortfolioEvent } from '@/lib/analytics'
 
 interface ArchitectureDiagramFrameProps {
   src: string
@@ -27,6 +28,7 @@ export function ArchitectureDiagramFrame({
   const vectorUrl = svgSrc ?? src
 
   const handleDownloadSvg = async () => {
+    trackPortfolioEvent('architecture_download', { projectId, format: 'svg' })
     try {
       const response = await fetch(vectorUrl)
       const svgText = await response.text()
@@ -47,6 +49,7 @@ export function ArchitectureDiagramFrame({
   const handleDownloadPng = async () => {
     if (downloadingPng) return
     setDownloadingPng(true)
+    trackPortfolioEvent('architecture_download', { projectId, format: 'png' })
     try {
       const response = await fetch(vectorUrl)
       const svgText = await response.text()

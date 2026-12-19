@@ -9,6 +9,7 @@ import { InkButton } from '@/components/ui/elias-author-hero'
 import { ProjectCard } from '@/components/portfolio/project-card'
 import { CONTACT_INFO, PROJECTS } from '@/data/portfolio'
 import type { ProjectItem } from '@/data/portfolio'
+import { trackPortfolioEvent } from '@/lib/analytics'
 
 const ProjectDetailModal = dynamic(
   () => import('@/components/portfolio/project-detail-modal').then(m => m.ProjectDetailModal),
@@ -108,7 +109,10 @@ export function ProjectsArchive() {
               <button
                 key={category}
                 type='button'
-                onClick={() => setActiveCategory(category)}
+                onClick={() => {
+                  setActiveCategory(category)
+                  trackPortfolioEvent('projects_filter_select', { category })
+                }}
                 className={`inline-flex items-center gap-2.5 rounded-full border px-4 py-2 text-[12px] font-semibold tracking-[0.08em] uppercase transition-colors ${
                   selected
                     ? 'border-[#171412] bg-[#171412] text-[#f6f4f0]'
@@ -138,7 +142,10 @@ export function ProjectsArchive() {
               project={project}
               index={idx}
               projectNumber={PROJECTS.findIndex(p => p.id === project.id) + 1}
-              onSelect={setSelectedProjectId}
+              onSelect={id => {
+                setSelectedProjectId(id)
+                trackPortfolioEvent('project_modal_open', { projectId: id, source: 'archive' })
+              }}
             />
           ))}
         </div>

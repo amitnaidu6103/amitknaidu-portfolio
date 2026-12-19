@@ -3,7 +3,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { PortfolioStatusGuard } from '@/components/portfolio/portfolio-status-guard'
 import { ProjectDetailView } from '@/components/portfolio/project-detail-view'
-import { PROJECTS } from '@/data/portfolio'
+import { JsonLd } from '@/components/seo/json-ld'
+import { CONTACT_INFO, PROJECTS } from '@/data/portfolio'
+import { SITE_URL } from '@/lib/site'
 
 export function generateStaticParams() {
   return PROJECTS.map(project => ({ id: project.id }))
@@ -21,9 +23,31 @@ export async function generateMetadata({
       title: '404 - Page Not Found',
     }
   }
+
+  const canonicalPath = `/projects/${project.id}`
+  const rasterPreview = project.images.find(img => /\.(webp|png|jpe?g)$/i.test(img.src))?.src
+  const ogImages = rasterPreview ? [{ url: rasterPreview, alt: project.title }] : undefined
+
   return {
     title: `${project.title} — Amitkumar Naidu`,
     description: project.summary,
+    keywords: [project.title, project.category, ...project.stack, CONTACT_INFO.fullName],
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      title: `${project.title} — Case Study | Amitkumar Naidu`,
+      description: project.summary,
+      url: `${SITE_URL}${canonicalPath}`,
+      type: 'article',
+      ...(ogImages ? { images: ogImages } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${project.title} — Amitkumar Naidu`,
+      description: project.summary,
+      ...(rasterPreview ? { images: [rasterPreview] } : {}),
+    },
   }
 }
 
@@ -39,8 +63,37 @@ async function ProjectDetailLoader({
     notFound()
   }
 
+  const canonicalUrl = `${SITE_URL}/projects/${project.id}`
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SoftwareSourceCode',
+        name: project.title,
+        description: project.overview ?? project.summary,
+        url: canonicalUrl,
+        ...(project.githubUrl ? { codeRepository: project.githubUrl } : {}),
+        programmingLanguage: project.stack,
+        author: {
+          '@type': 'Person',
+          name: CONTACT_INFO.fullName,
+          url: SITE_URL,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE_URL}/projects` },
+          { '@type': 'ListItem', position: 3, name: project.title, item: canonicalUrl },
+        ],
+      },
+    ],
+  }
+
   return (
     <PortfolioStatusGuard>
+      <JsonLd data={jsonLd} />
       <ProjectDetailView project={project} />
     </PortfolioStatusGuard>
   )

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Figtree, IBM_Plex_Mono, Inter } from "next/font/google";
+import { PortfolioAnalytics } from "@/components/analytics/portfolio-analytics";
 import { NavigationProgress } from "@/components/portfolio/navigation-progress";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -26,17 +27,41 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Amitkumar Naidu — Cloud, DevOps & Full Stack Engineer",
   description:
     "Portfolio of Amitkumar Naidu — AWS Certified Solutions Architect, DevOps & Cloud Engineer, and Java Full Stack Developer based in Mumbai, India.",
+  keywords: [
+    "Amitkumar Naidu",
+    "AWS Solutions Architect",
+    "DevOps Engineer",
+    "Cloud Engineer",
+    "Terraform",
+    "Kubernetes",
+    "Docker",
+    "CI/CD",
+    "Java Full Stack",
+    "Spring Boot",
+    "Next.js Portfolio",
+  ],
+  authors: [{ name: "Amitkumar Naidu", url: SITE_URL }],
+  creator: "Amitkumar Naidu",
+  alternates: {
+    canonical: "/",
+  },
+  verification: GOOGLE_SITE_VERIFICATION
+    ? { google: GOOGLE_SITE_VERIFICATION }
+    : undefined,
   openGraph: {
     title: "Amitkumar Naidu — Cloud, DevOps & Full Stack Engineer",
     description:
       "Portfolio of Amitkumar Naidu — AWS Certified Solutions Architect, DevOps & Cloud Engineer, and Java Full Stack Developer based in Mumbai, India.",
     url: SITE_URL,
     siteName: "Amitkumar Naidu",
+    locale: "en_IN",
     type: "website",
   },
   twitter: {
@@ -59,6 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <NavigationProgress />
         </Suspense>
         {children}
+        <PortfolioAnalytics />
       </body>
     </html>
   );

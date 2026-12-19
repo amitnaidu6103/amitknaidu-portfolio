@@ -19,6 +19,7 @@ import { CredentialsContent } from '@/components/portfolio/credentials-section'
 import { MultiDisciplinaryProfile } from '@/components/portfolio/multi-disciplinary-profile'
 import { ProjectCard } from '@/components/portfolio/project-card'
 import { TechIcon } from '@/components/portfolio/tech-icons'
+import { trackPortfolioEvent } from '@/lib/analytics'
 
 const ProjectDetailModal = dynamic(
   () => import('@/components/portfolio/project-detail-modal').then(m => m.ProjectDetailModal),
@@ -243,6 +244,7 @@ export function PortfolioSections() {
     try {
       await navigator.clipboard.writeText(value)
       setCopiedField(field)
+      trackPortfolioEvent('contact_copy', { field })
       window.setTimeout(() => setCopiedField(null), 2000)
     } catch {
       // Clipboard API may be blocked in non-HTTPS contexts
@@ -272,7 +274,10 @@ export function PortfolioSections() {
               key={project.id}
               project={project}
               index={idx}
-              onSelect={setSelectedProjectId}
+              onSelect={id => {
+                setSelectedProjectId(id)
+                trackPortfolioEvent('project_modal_open', { projectId: id, source: 'home' })
+              }}
             />
           ))}
         </div>
