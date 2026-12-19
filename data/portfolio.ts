@@ -142,13 +142,13 @@ export const PORTFOLIO_HERO_PROPS: EliasProps = {
     { label: 'Call', href: 'tel:+917738076948' },
   ],
   splash: {
-    drawAt: 0.01,
-    drawDuration: 0.24,
-    floodAt: 0.14,
-    floodDuration: 0.22,
-    openAt: 0.34,
-    openDuration: 0.32,
-    fontTimeout: 0.12,
+    drawAt: 0.05,
+    drawDuration: 0.55,
+    floodAt: 0.45,
+    floodDuration: 0.5,
+    openAt: 1.05,
+    openDuration: 0.65,
+    fontTimeout: 0.25,
   },
   motion: {
     delays: {

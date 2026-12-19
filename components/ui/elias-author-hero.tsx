@@ -679,27 +679,8 @@ const FLOOD = { fromRadius: 70, toRadius: 760 }
 
 type InkSplashProps = { onOpen: () => void }
 
-const SPLASH_SEEN_KEY = 'naidu-intro-seen'
-const noopSubscribe = () => () => {}
-
-function getShouldSkipSplash(): boolean {
-  if (typeof window === 'undefined') return false
-  const hash = window.location.hash
-  if (hash && hash !== '#top') return true
-  try {
-    return window.sessionStorage.getItem(SPLASH_SEEN_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function markSplashSeen() {
-  try {
-    window.sessionStorage.setItem(SPLASH_SEEN_KEY, '1')
-  } catch {
-    // Ignore storage access errors in restricted contexts
-  }
-}
+const noopSplashSubscribe = () => () => {}
+let hasPlayedSplashInSpa = false
 
 /**
  * The opening scene on a page of ink. The name is drawn in outline as if on a proof, a circle of light
@@ -728,13 +709,15 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
     if (openedRef.current) return
 
     openedRef.current = true
-    markSplashSeen()
     onOpen()
 
     // Grows until the hole passes the screen's corners
     const radius = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 24
 
-    animate(hole, radius, { duration: SPLASH.openDuration, ease: SWEEP_EASE }).then(() => setDone(true))
+    animate(hole, radius, { duration: SPLASH.openDuration, ease: SWEEP_EASE }).then(() => {
+      hasPlayedSplashInSpa = true
+      setDone(true)
+    })
   }, [hole, onOpen, SPLASH.openDuration])
 
   // Waits for the display font so the outlines trace the real letters, but never longer than fontTimeout
@@ -1742,8 +1725,15 @@ const HeroSection = () => {
   const depthActive = finePointer && !reduceMotion
   const spotActive = depthActive && composition && spotReady
 
-  // Skip the ink splash curtain when returning within a session or deep-linking to a section hash
-  const skipSplash = useSyncExternalStore(noopSubscribe, getShouldSkipSplash, () => false)
+  // Skip splash on subsequent client-side SPA returns to /, or when deep-linking to a lower #section
+  const skipSplash = useSyncExternalStore(
+    noopSplashSubscribe,
+    () => {
+      const hash = window.location.hash
+      return hasPlayedSplashInSpa || (Boolean(hash) && hash !== '#top')
+    },
+    () => false,
+  )
 
   // The entrance waits for the splash to open, or plays at once when the visitor asks for reduced motion
   const started = opened || prefersReduced || skipSplash
