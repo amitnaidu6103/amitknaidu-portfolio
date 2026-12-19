@@ -2535,6 +2535,18 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   }
 }
 
+@media (min-width: 768px) {
+  .ea-canvas.ea-canvas--no-book {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-areas:
+      'figure figure'
+      'intro pad'
+      'socials socials';
+    align-items: center;
+    column-gap: 36px;
+  }
+}
+
 /**
  * The letter to tomorrow. The area holds one view at a time: the letter sheet, the sealed envelope, the sent note,
  * the waiting envelope, or the opened letter. The sheet is the paper, tipped slightly as if just set down.
