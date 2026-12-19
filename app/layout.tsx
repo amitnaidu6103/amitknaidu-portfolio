@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, IBM_Plex_Mono, Inter } from "next/font/google";
 import { PortfolioAnalytics } from "@/components/analytics/portfolio-analytics";
 import { NavigationProgress } from "@/components/portfolio/navigation-progress";
@@ -28,6 +28,12 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

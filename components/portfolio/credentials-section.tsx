@@ -35,6 +35,7 @@ function GlowCertCard({
   const innerSheen = useMotionTemplate`radial-gradient(260px circle at ${mouseX}px ${mouseY}px, rgba(255, 72, 41, 0.08), transparent 70%)`
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType !== 'mouse') return
     const rect = event.currentTarget.getBoundingClientRect()
     mouseX.set(event.clientX - rect.left)
     mouseY.set(event.clientY - rect.top)
@@ -42,12 +43,11 @@ function GlowCertCard({
 
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={reduceMotion ? { opacity: 1, y: 0 } : undefined}
       whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.15 }}
-      transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : index * 0.04, ease: EASE }}
+      viewport={{ once: true, amount: 0.06 }}
+      transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : index * 0.04, ease: EASE }}
       className='h-full'
     >
       <motion.button
@@ -199,11 +199,11 @@ export function CredentialsContent() {
 
       {/* Right: Interactive Academic Timeline */}
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={reduceMotion ? { opacity: 1, y: 0 } : undefined}
         whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.15 }}
-        transition={{ duration: reduceMotion ? 0 : 0.6, ease: EASE }}
+        viewport={{ once: true, amount: 0.06 }}
+        transition={{ duration: reduceMotion ? 0 : 0.5, ease: EASE }}
         className='lg:col-span-5'
       >
         <div className='mb-5 flex items-center justify-between gap-3'>

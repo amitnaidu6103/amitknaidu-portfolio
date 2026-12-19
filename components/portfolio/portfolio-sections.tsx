@@ -1,11 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import type { MotionValue } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import {
   ArrowUpRightIcon,
   CheckIcon,
@@ -49,17 +48,17 @@ const SectionHeader = ({
   title: string
 }) => (
   <motion.div
-    initial={{ opacity: 0, y: 22 }}
+    initial={{ opacity: 0, y: 16 }}
     whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: false, amount: 0.2 }}
-    transition={{ duration: 0.7, ease: EASE }}
+    viewport={{ once: true, amount: 'some' }}
+    transition={{ duration: 0.55, ease: EASE }}
     className='mb-10 flex flex-col gap-3 border-b border-[#171412]/15 pb-6 md:mb-14 md:flex-row md:items-end md:justify-between'
   >
     <div>
       <p className='font-ea-mono text-[11px] font-medium tracking-[0.22em] text-[#77716e] uppercase'>
         <span className='text-[#ff4829]'>{index}</span> / {eyebrow}
       </p>
-      <h2 className='font-ea-display mt-2 text-3xl font-black tracking-[-0.03em] text-[#171412] uppercase sm:text-4xl lg:text-5xl'>
+      <h2 className='font-ea-display mt-2 text-[clamp(1.65rem,5vw,3rem)] leading-[1.02] font-black tracking-[-0.03em] text-[#171412] uppercase'>
         {title}
       </h2>
     </div>
@@ -67,148 +66,114 @@ const SectionHeader = ({
   </motion.div>
 )
 
-function StickyInternshipCard({
+function ExperienceCard({
   exp,
   index,
-  total,
-  progress,
   reduceMotion,
 }: {
   exp: ExperienceItem
   index: number
-  total: number
-  progress: MotionValue<number>
   reduceMotion: boolean | null
 }) {
-  const isLast = index === total - 1
-  const targetScale = 1 - (total - 1 - index) * 0.032
-  const rangeStart = index / total
-  const scale = useTransform(progress, [rangeStart, 1], [1, targetScale])
-  const yShift = useTransform(progress, [rangeStart, 1], [0, -(total - 1 - index) * 8])
-
   return (
-    <div
-      className={isLast ? 'sticky' : 'sticky mb-36 sm:mb-48 lg:mb-56'}
-      style={{
-        top: `${24 + index * 52}px`,
-        zIndex: index + 1,
-      }}
+    <motion.article
+      initial={{ opacity: 0, y: 18 }}
+      animate={reduceMotion ? { opacity: 1, y: 0 } : undefined}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : index * 0.05, ease: EASE }}
+      className={`flex flex-col justify-between rounded-[14px] border border-[#171412]/16 shadow-[0_18px_40px_-28px_rgba(23,20,18,0.22)] transition-colors ${
+        index % 2 === 0 ? 'bg-[#fbf9f5]' : 'bg-[#efe9df]'
+      }`}
     >
-      <motion.article
-        initial={{ opacity: 0.15 }}
-        animate={reduceMotion ? { opacity: 1 } : undefined}
-        whileInView={reduceMotion ? undefined : { opacity: 1 }}
-        viewport={{ once: false, amount: 0.1 }}
-        transition={{ duration: reduceMotion ? 0 : 0.6, ease: EASE }}
-        style={
-          reduceMotion
-            ? undefined
-            : {
-                scale,
-                y: yShift,
-                transformOrigin: 'top center',
-              }
-        }
-        className={`flex min-h-[420px] flex-col justify-between rounded-[14px] border border-[#171412]/18 shadow-[0_-14px_34px_-18px_rgba(23,20,18,0.2),0_28px_60px_-28px_rgba(23,20,18,0.34)] transition-colors sm:min-h-[460px] lg:min-h-[500px] ${
-          index % 2 === 0 ? 'bg-[#fbf9f5]' : 'bg-[#efe9df]'
-        }`}
-      >
-        {/* Top tab bar: remains visible as subsequent cards stack underneath it */}
-        <div className='flex flex-wrap items-center justify-between gap-3 border-b border-[#171412]/12 px-6 py-4 sm:px-10'>
-          <div className='flex items-center gap-3'>
-            <span className='font-ea-mono text-[12px] font-medium tracking-[0.2em] text-[#ff4829] uppercase'>
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            <span aria-hidden className='text-[#171412]/30'>/</span>
-            <span className='font-ea-mono text-[12px] font-medium tracking-[0.16em] text-[#171412] uppercase'>
-              {exp.company}
-            </span>
+      {/* Top tab bar */}
+      <div className='flex flex-wrap items-center justify-between gap-3 border-b border-[#171412]/12 px-5 py-4 sm:px-8 lg:px-10'>
+        <div className='flex min-w-0 items-center gap-2.5 sm:gap-3'>
+          <span className='font-ea-mono shrink-0 text-[12px] font-medium tracking-[0.2em] text-[#ff4829] uppercase'>
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <span aria-hidden className='text-[#171412]/30'>/</span>
+          <span className='font-ea-mono text-[11.5px] font-medium tracking-[0.14em] text-[#171412] uppercase sm:text-[12px] sm:tracking-[0.16em]'>
+            {exp.company}
+          </span>
+        </div>
+        <div className='flex flex-wrap items-center gap-3'>
+          <span className='font-ea-mono hidden text-[11px] tracking-[0.15em] text-[#77716e] uppercase md:inline'>
+            {exp.track}
+          </span>
+          <span className='font-ea-mono rounded-full bg-[#171412] px-3.5 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#f6f4f0] uppercase sm:text-[11px]'>
+            {exp.period}
+          </span>
+        </div>
+      </div>
+
+      {/* Card body */}
+      <div className='grid gap-7 p-5 sm:p-8 md:grid-cols-12 md:gap-10 lg:gap-12 lg:p-12'>
+        <div className='flex flex-col justify-between md:col-span-5'>
+          <div>
+            <p className='font-ea-mono text-[11px] font-medium tracking-[0.2em] text-[#77716e] uppercase'>
+              Role &amp; Organization
+            </p>
+            <h3 className='font-ea-display mt-3 text-[clamp(1.5rem,4.5vw,2.6rem)] leading-[1.02] font-black tracking-[-0.03em] text-[#171412] break-words uppercase'>
+              {exp.role}
+            </h3>
+            <p className='mt-4 text-[16px] font-medium text-[#171412] sm:text-[17px]'>
+              {exp.company} <span className='text-[#ff4829]'>·</span>{' '}
+              <span className='font-light text-[#77716e]'>{exp.location}</span>
+            </p>
+            <span aria-hidden className='mt-5 block h-[2px] w-12 bg-[#ff4829] sm:mt-6' />
           </div>
-          <div className='flex items-center gap-3'>
-            <span className='font-ea-mono hidden text-[11px] tracking-[0.15em] text-[#77716e] uppercase md:inline'>
+
+          <div className='mt-6 sm:mt-8'>
+            <span className='font-ea-mono inline-block rounded-full border border-[#171412]/18 bg-[#f6f4f0] px-3.5 py-1.5 text-[10.5px] font-medium tracking-[0.12em] text-[#171412] uppercase sm:px-4 sm:text-[11px] sm:tracking-[0.14em]'>
               {exp.track}
             </span>
-            <span className='font-ea-mono rounded-full bg-[#171412] px-3.5 py-1 text-[11px] font-medium tracking-[0.14em] text-[#f6f4f0] uppercase'>
-              {exp.period}
-            </span>
           </div>
         </div>
 
-        {/* Card body */}
-        <div className='grid flex-1 gap-8 p-7 sm:p-10 md:grid-cols-12 md:gap-12 lg:p-14'>
-          <div className='flex flex-col justify-between md:col-span-5'>
-            <div>
-              <p className='font-ea-mono text-[11px] font-medium tracking-[0.2em] text-[#77716e] uppercase'>
-                Role &amp; Organization
-              </p>
-              <h3 className='font-ea-display mt-3 text-3xl leading-[0.98] font-black tracking-[-0.03em] text-[#171412] uppercase sm:text-4xl lg:text-[2.65rem]'>
-                {exp.role}
-              </h3>
-              <p className='mt-4 text-[17px] font-medium text-[#171412]'>
-                {exp.company} <span className='text-[#ff4829]'>·</span>{' '}
-                <span className='font-light text-[#77716e]'>{exp.location}</span>
-              </p>
-              <span aria-hidden className='mt-6 block h-[2px] w-12 bg-[#ff4829]' />
-            </div>
-
-            <div className='mt-8'>
-              <span className='font-ea-mono inline-block rounded-full border border-[#171412]/18 bg-[#f6f4f0] px-4 py-1.5 text-[11px] font-medium tracking-[0.14em] text-[#171412] uppercase'>
-                {exp.track}
-              </span>
-            </div>
-          </div>
-
-          <div className='flex flex-col justify-between border-t border-[#171412]/10 pt-6 md:col-span-7 md:border-t-0 md:border-l md:pt-0 md:pl-10'>
-            <div>
-              <p className='font-ea-mono mb-5 text-[11px] font-medium tracking-[0.2em] text-[#77716e] uppercase'>
-                Key Contributions
-              </p>
-              <ul className='space-y-4 text-[16px] leading-[1.7] font-light text-[#171412]/90 sm:text-[17px]'>
-                {exp.highlights.map(point => (
-                  <li key={point} className='flex gap-3.5'>
-                    <span aria-hidden className='mt-[11px] h-2 w-2 shrink-0 rounded-full bg-[#ff4829]' />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className='mt-8 flex flex-wrap gap-2 border-t border-[#171412]/10 pt-6'>
-              {exp.tags.map(tag => (
-                <span
-                  key={tag}
-                  className={`font-ea-mono rounded-full px-3.5 py-1 text-[11px] tracking-[0.08em] text-[#171412] uppercase ${
-                    index % 2 === 0 ? 'bg-[#efe9df]' : 'bg-[#fbf9f5]'
-                  }`}
-                >
-                  {tag}
-                </span>
+        <div className='flex flex-col justify-between border-t border-[#171412]/10 pt-6 md:col-span-7 md:border-t-0 md:border-l md:pt-0 md:pl-10'>
+          <div>
+            <p className='font-ea-mono mb-4 text-[11px] font-medium tracking-[0.2em] text-[#77716e] uppercase sm:mb-5'>
+              Key Contributions
+            </p>
+            <ul className='space-y-3.5 text-[15.5px] leading-[1.68] font-light text-[#171412]/90 sm:space-y-4 sm:text-[16.5px]'>
+              {exp.highlights.map(point => (
+                <li key={point} className='flex gap-3'>
+                  <span aria-hidden className='mt-[10px] h-2 w-2 shrink-0 rounded-full bg-[#ff4829]' />
+                  <span>{point}</span>
+                </li>
               ))}
-            </div>
+            </ul>
+          </div>
+
+          <div className='mt-7 flex flex-wrap gap-2 border-t border-[#171412]/10 pt-5 sm:mt-8 sm:pt-6'>
+            {exp.tags.map(tag => (
+              <span
+                key={tag}
+                className={`font-ea-mono rounded-full px-3.5 py-1 text-[11px] tracking-[0.08em] text-[#171412] uppercase ${
+                  index % 2 === 0 ? 'bg-[#efe9df]' : 'bg-[#fbf9f5]'
+                }`}
+              >
+                {tag}
+              </span>
+            ))}
           </div>
         </div>
-      </motion.article>
-    </div>
+      </div>
+    </motion.article>
   )
 }
 
 function InternshipStack() {
-  const stackRef = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
-  const { scrollYProgress } = useScroll({
-    target: stackRef,
-    offset: ['start start', 'end end'],
-  })
 
   return (
-    <div ref={stackRef} className='relative pb-6'>
+    <div className='space-y-6 lg:space-y-8'>
       {EXPERIENCES.map((exp, idx) => (
-        <StickyInternshipCard
+        <ExperienceCard
           key={`${exp.company}-${exp.role}`}
           exp={exp}
           index={idx}
-          total={EXPERIENCES.length}
-          progress={scrollYProgress}
           reduceMotion={reduceMotion}
         />
       ))}
@@ -298,12 +263,12 @@ export function PortfolioSections() {
           {SKILL_GROUPS.map((group, idx) => (
             <motion.div
               key={group.title}
-              initial={{ opacity: 0, y: 22 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={reduceMotion ? { opacity: 1, y: 0 } : undefined}
               whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.15 }}
-              transition={{ duration: reduceMotion ? 0 : 0.55, delay: reduceMotion ? 0 : idx * 0.04, ease: EASE }}
-              className='flex flex-col rounded-[12px] border border-[#171412]/12 bg-[#efe9df] p-6 sm:p-7'
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : idx * 0.04, ease: EASE }}
+              className='flex flex-col rounded-[12px] border border-[#171412]/12 bg-[#efe9df] p-5 sm:p-7'
             >
               <p className='font-ea-mono text-[11px] font-medium tracking-[0.2em] text-[#ff4829] uppercase'>
                 0{idx + 1} / Stack
@@ -340,13 +305,8 @@ export function PortfolioSections() {
 
       {/* 06 / CONTACT & EDITORIAL INK FOOTER */}
       <footer id='contact' className='bg-[#171412] text-[#f6f4f0]'>
-        <motion.div
-          initial={{ opacity: 0, y: 26 }}
-          animate={reduceMotion ? { opacity: 1, y: 0 } : undefined}
-          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.12 }}
-          transition={{ duration: reduceMotion ? 0 : 0.65, ease: EASE }}
-          className={`${CONTAINER} py-14 lg:py-20`}
+        <div
+          className={`${CONTAINER} pt-14 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pt-20 lg:pb-[calc(5rem+env(safe-area-inset-bottom))]`}
         >
           <div className='grid gap-10 lg:grid-cols-12 lg:items-start'>
             {/* Left column: Availability, compact headline, and quick social icon pills */}
@@ -400,17 +360,17 @@ export function PortfolioSections() {
             <div className='lg:col-span-6'>
               <div className='rounded-[12px] border border-[#f6f4f0]/15 bg-[#f6f4f0]/[0.04] p-5 sm:p-6'>
                 <div className='flex items-center justify-between gap-4 border-b border-[#f6f4f0]/10 pb-4'>
-                  <div className='flex items-center gap-3.5'>
+                  <div className='flex min-w-0 items-center gap-3.5'>
                     <span className='inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff4829]/15 text-[#ff4829]'>
                       <MailIcon className='h-4 w-4' />
                     </span>
-                    <div>
+                    <div className='min-w-0'>
                       <p className='font-ea-mono text-[10px] tracking-[0.2em] text-[#f6f4f0]/55 uppercase'>
                         Email
                       </p>
                       <a
                         href={`mailto:${CONTACT_INFO.email}`}
-                        className='ea-link mt-0.5 inline-block text-[14.5px] font-medium text-[#f6f4f0] sm:text-[15px]'
+                        className='ea-link mt-0.5 inline-block break-all text-[14px] font-medium text-[#f6f4f0] sm:break-normal sm:text-[15px]'
                       >
                         {CONTACT_INFO.email}
                       </a>
@@ -510,7 +470,7 @@ export function PortfolioSections() {
             <span>© 2026 {CONTACT_INFO.fullName}</span>
             <span>{CONTACT_INFO.location} · AWS Certified Solutions Architect</span>
           </div>
-        </motion.div>
+        </div>
       </footer>
 
       <ProjectDetailModal

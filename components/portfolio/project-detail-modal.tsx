@@ -56,8 +56,10 @@ export function ProjectDetailModal({
   useEffect(() => {
     if (!project) return
 
-    const previousOverflow = document.documentElement.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    const prevBodyOverflow = document.body.style.overflow
     document.documentElement.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
@@ -67,7 +69,8 @@ export function ProjectDetailModal({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.documentElement.style.overflow = previousOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      document.body.style.overflow = prevBodyOverflow
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [project, prevProject, nextProject, onSelect, onClose])
@@ -82,7 +85,7 @@ export function ProjectDetailModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className='fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#171412]/75 p-3 backdrop-blur-sm sm:p-6 lg:p-10'
+          className='fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-[#171412]/82 p-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6 lg:p-10'
           onClick={onClose}
         >
           <motion.div
@@ -90,15 +93,15 @@ export function ProjectDetailModal({
             role='dialog'
             aria-modal='true'
             aria-labelledby='project-detail-title'
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.985 }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.99 }}
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.985 }}
-            transition={{ duration: 0.45, ease: EASE }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.99 }}
+            transition={{ duration: reduceMotion ? 0 : 0.35, ease: EASE }}
             onClick={event => event.stopPropagation()}
             className='relative my-auto w-full max-w-[1180px] overflow-hidden rounded-[16px] border border-[#171412]/20 bg-[#f6f4f0] font-ea-sans text-[#171412] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.55)]'
           >
             {/* Sticky Top Bar */}
-            <div className='sticky top-0 z-20 border-b border-[#171412]/15 bg-[#f6f4f0]/95 backdrop-blur-md'>
+            <div className='sticky top-0 z-20 border-b border-[#171412]/15 bg-[#f6f4f0]'>
               <div className='flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8'>
                 <div className='flex items-center gap-3'>
                   <span className='font-ea-mono rounded-full bg-[#171412] px-3 py-1 text-[11px] font-medium tracking-[0.16em] text-[#f6f4f0] uppercase'>
@@ -125,21 +128,21 @@ export function ProjectDetailModal({
             <AnimatePresence mode='wait'>
               <motion.div
                 key={project.id}
-                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
                 animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
-                transition={{ duration: 0.35, ease: EASE }}
-                className='space-y-10 p-5 sm:p-8 lg:p-10'
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                transition={{ duration: reduceMotion ? 0 : 0.28, ease: EASE }}
+                className='space-y-8 p-4 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:space-y-10 sm:p-8 lg:p-10'
               >
                 {/* Header & Summary */}
                 <div className='grid gap-6 border-b border-[#171412]/12 pb-8 lg:grid-cols-12 lg:items-end'>
-                  <div className='lg:col-span-8'>
+                  <div className='min-w-0 lg:col-span-8'>
                     <p className='font-ea-mono text-[11px] font-medium tracking-[0.2em] text-[#77716e] uppercase'>
                       {project.roleContext}
                     </p>
                     <h2
                       id='project-detail-title'
-                      className='font-ea-display mt-2 text-2xl leading-[0.98] font-black tracking-[-0.03em] text-[#171412] uppercase sm:text-4xl lg:text-[2.6rem]'
+                      className='font-ea-display mt-2 text-[clamp(1.5rem,5vw,2.6rem)] leading-[1.02] font-black tracking-[-0.03em] text-[#171412] break-words uppercase'
                     >
                       {project.title}
                     </h2>
@@ -184,54 +187,56 @@ export function ProjectDetailModal({
                     </div>
                   </div>
 
-                  {/* Primary Focused Frame with Blur -> Sharp Focus Shift */}
-                  <div className='relative overflow-hidden rounded-[12px] border border-[#171412]/15 bg-[#efe9df]'>
-                    <div className='relative aspect-[16/9] w-full overflow-hidden'>
-                      <AnimatePresence mode='wait'>
-                        <motion.div
-                          key={project.images[activeImageIndex].src}
-                          initial={
-                            reduceMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0.25, scale: 1.04, filter: 'blur(12px)' }
-                          }
-                          animate={
-                            reduceMotion
-                              ? { opacity: 1 }
-                              : { opacity: 1, scale: 1, filter: 'blur(0px)' }
-                          }
-                          exit={
-                            reduceMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0.2, scale: 0.96, filter: 'blur(10px)' }
-                          }
-                          transition={{ duration: 0.5, ease: EASE }}
-                          className='h-full w-full'
-                        >
-                          <Image
-                            src={project.images[activeImageIndex].src}
-                            alt={project.images[activeImageIndex].alt}
-                            width={960}
-                            height={540}
-                            unoptimized
-                            className='h-full w-full object-cover'
-                          />
-                        </motion.div>
-                      </AnimatePresence>
-                    </div>
+                  {/* Primary Focused Frame with Crisp Focus-Shift */}
+                  {(() => {
+                    const activeSlide = project.images[activeImageIndex] ?? project.images[0]
+                    if (!activeSlide) return null
+                    return (
+                      <div className='relative overflow-hidden rounded-[12px] border border-[#171412]/15 bg-[#efe9df]'>
+                        <div className='relative aspect-[16/9] w-full overflow-hidden bg-[#f6f4f0]'>
+                          <AnimatePresence mode='wait'>
+                            <motion.div
+                              key={activeSlide.src}
+                              initial={
+                                reduceMotion
+                                  ? { opacity: 0 }
+                                  : { opacity: 0, scale: 0.985 }
+                              }
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={
+                                reduceMotion
+                                  ? { opacity: 0 }
+                                  : { opacity: 0, scale: 0.99 }
+                              }
+                              transition={{ duration: reduceMotion ? 0 : 0.28, ease: EASE }}
+                              className='h-full w-full'
+                            >
+                              <Image
+                                src={activeSlide.src}
+                                alt={activeSlide.alt}
+                                width={960}
+                                height={540}
+                                unoptimized
+                                className='h-full w-full object-contain'
+                              />
+                            </motion.div>
+                          </AnimatePresence>
+                        </div>
 
-                    <div className='flex flex-wrap items-center justify-between gap-2 border-t border-[#171412]/12 bg-[#fbf9f5] px-5 py-3'>
-                      <span className='font-ea-mono text-[11px] font-medium tracking-[0.16em] text-[#ff4829] uppercase'>
-                        {project.images[activeImageIndex].label}
-                      </span>
-                      <p className='text-[13.5px] font-light text-[#171412]/80'>
-                        {project.images[activeImageIndex].caption}
-                      </p>
-                    </div>
-                  </div>
+                        <div className='flex flex-wrap items-center justify-between gap-2 border-t border-[#171412]/12 bg-[#fbf9f5] px-4 py-3 sm:px-5'>
+                          <span className='font-ea-mono text-[11px] font-medium tracking-[0.16em] text-[#ff4829] uppercase'>
+                            {activeSlide.label}
+                          </span>
+                          <p className='text-[13.5px] font-light text-[#171412]/80'>
+                            {activeSlide.caption}
+                          </p>
+                        </div>
+                      </div>
+                    )
+                  })()}
 
-                  {/* Focus-Shift Thumbnail Strip (inactive slides softly defocused & scaled down) */}
-                  <div className='mt-3 grid grid-cols-3 gap-3'>
+                  {/* Crisp Thumbnail Strip (no blur filters, readable on mobile & desktop) */}
+                  <div className='mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3'>
                     {project.images.map((img, idx) => {
                       const focused = idx === activeImageIndex
                       return (
@@ -239,32 +244,27 @@ export function ProjectDetailModal({
                           key={img.src}
                           type='button'
                           onClick={() => setActiveImageIndex(idx)}
-                          className='group relative overflow-hidden rounded-[10px] border border-[#171412]/15 bg-[#efe9df] text-left'
+                          aria-current={focused ? 'true' : undefined}
+                          className={`group relative flex flex-col overflow-hidden rounded-[10px] border bg-[#efe9df] text-left transition-all duration-300 hover:-translate-y-0.5 ${
+                            focused
+                              ? 'border-[#ff4829] shadow-[0_10px_24px_-14px_rgba(255,72,41,0.38)]'
+                              : 'border-[#171412]/15 hover:border-[#171412]/45'
+                          }`}
                         >
-                          <motion.div
-                            animate={
-                              reduceMotion
-                                ? undefined
-                                : {
-                                    scale: focused ? 1 : 0.95,
-                                    opacity: focused ? 1 : 0.55,
-                                    filter: focused ? 'blur(0px)' : 'blur(2px)',
-                                  }
-                            }
-                            transition={{ duration: 0.4, ease: EASE }}
-                            className='aspect-[16/9] w-full overflow-hidden'
-                          >
+                          <div className='aspect-[16/9] w-full overflow-hidden bg-[#f6f4f0]'>
                             <Image
                               src={img.src}
                               alt={img.alt}
                               width={960}
                               height={540}
                               unoptimized
-                              className='h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]'
+                              className={`h-full w-full object-cover transition-transform duration-300 ${
+                                focused ? 'scale-[1.02]' : 'group-hover:scale-[1.03]'
+                              }`}
                             />
-                          </motion.div>
-                          <div className='flex items-center justify-between bg-[#fbf9f5] px-3 py-2'>
-                            <span className='font-ea-mono truncate text-[10px] font-medium tracking-[0.12em] text-[#171412] uppercase'>
+                          </div>
+                          <div className='flex w-full items-center justify-between gap-2 border-t border-[#171412]/10 bg-[#fbf9f5] px-2.5 py-2 sm:px-3'>
+                            <span className='font-ea-mono truncate text-[10px] font-medium tracking-[0.1em] text-[#171412] uppercase sm:tracking-[0.12em]'>
                               0{idx + 1} · {img.label}
                             </span>
                             {focused && (
@@ -272,11 +272,7 @@ export function ProjectDetailModal({
                             )}
                           </div>
                           {focused && (
-                            <motion.span
-                              layoutId={`project-focus-ring-${project.id}`}
-                              transition={{ duration: 0.35, ease: EASE }}
-                              className='pointer-events-none absolute inset-0 rounded-[10px] ring-2 ring-[#ff4829] ring-inset'
-                            />
+                            <span className='pointer-events-none absolute inset-0 rounded-[10px] ring-2 ring-[#ff4829] ring-inset' />
                           )}
                         </button>
                       )

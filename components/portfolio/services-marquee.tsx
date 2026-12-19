@@ -14,8 +14,8 @@ export function ServicesMarquee() {
       initial={{ opacity: 0, y: 14 }}
       animate={reduceMotion ? { opacity: 1, y: 0 } : undefined}
       whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.2 }}
-      transition={{ duration: reduceMotion ? 0 : 0.6, delay: reduceMotion ? 0 : 0.06, ease: EASE }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : 0.04, ease: EASE }}
       className='ea-marquee-section border-y border-[#171412]/12 py-5'
     >
       <div

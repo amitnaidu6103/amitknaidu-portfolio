@@ -38,7 +38,7 @@ export function ProjectsArchive() {
       : PROJECTS.filter(project => project.category === activeCategory)
 
   return (
-    <div className='min-h-screen bg-[#f6f4f0] font-ea-sans text-[#171412]'>
+    <div className='min-h-dvh bg-[#f6f4f0] font-ea-sans text-[#171412]'>
       {/* Editorial Header */}
       <header className={`${CONTAINER} flex flex-wrap items-center justify-between gap-4 border-b border-[#171412]/15 py-5`}>
         <Link
@@ -161,7 +161,7 @@ export function ProjectsArchive() {
 
       {/* Footer */}
       <footer className='mt-10 border-t border-[#171412]/15 bg-[#171412] text-[#f6f4f0]'>
-        <div className={`${CONTAINER} flex flex-wrap items-center justify-between gap-4 py-8 font-ea-mono text-[11px] tracking-[0.16em] text-[#f6f4f0]/65 uppercase`}>
+        <div className={`${CONTAINER} flex flex-wrap items-center justify-between gap-4 pt-8 pb-[calc(3.5rem+env(safe-area-inset-bottom))] font-ea-mono text-[11px] tracking-[0.16em] text-[#f6f4f0]/65 uppercase sm:pb-[calc(2.5rem+env(safe-area-inset-bottom))]`}>
           <span>© 2026 {CONTACT_INFO.fullName}</span>
           <Link href='/' className='text-[#f6f4f0] transition-colors hover:text-[#ff4829]'>
             ← Return Home

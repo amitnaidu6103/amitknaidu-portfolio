@@ -32,10 +32,10 @@ export function ProjectCard({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.12 }}
-      transition={{ duration: 0.55, delay: (index % 2) * 0.06, ease: EASE }}
+      viewport={{ once: true, amount: 0.06 }}
+      transition={{ duration: 0.5, delay: (index % 2) * 0.05, ease: EASE }}
       onMouseEnter={warmProject}
       onFocus={warmProject}
       onClick={() => onSelect?.(project.id)}
@@ -79,7 +79,7 @@ export function ProjectCard({
           </span>
         </div>
 
-        <h3 className='font-ea-display mt-3 text-xl font-black tracking-[-0.02em] text-[#171412] uppercase transition-colors group-hover:text-[#ff4829] sm:text-2xl'>
+        <h3 className='font-ea-display mt-3 text-xl font-black tracking-[-0.02em] text-[#171412] break-words uppercase transition-colors group-hover:text-[#ff4829] sm:text-2xl'>
           {project.title}
         </h3>
 

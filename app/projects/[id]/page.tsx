@@ -113,7 +113,7 @@ export default function ProjectDetailPage({
 
 function ProjectDetailSkeleton() {
   return (
-    <div className='min-h-screen bg-[#f6f4f0] font-ea-sans text-[#171412]'>
+    <div className='min-h-dvh bg-[#f6f4f0] font-ea-sans text-[#171412]'>
       <header className='mx-auto flex w-[min(calc(100%-32px),1440px)] items-center justify-between border-b border-[#171412]/15 py-5 sm:w-[min(calc(100%-48px),1440px)] lg:w-[min(calc(100%-80px),1440px)]'>
         <span className='font-ea-display text-2xl font-black tracking-[-0.045em] text-[#ff4829] uppercase sm:text-3xl'>
           Naidu

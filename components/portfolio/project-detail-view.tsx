@@ -90,7 +90,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
   const workflowSlideIdx = project.workflowImage ? galleryItems.length - 1 : 0
 
   return (
-    <div className='min-h-screen bg-[#f6f4f0] font-ea-sans text-[#171412]'>
+    <div className='min-h-dvh bg-[#f6f4f0] font-ea-sans text-[#171412]'>
       {/* Top Site Navigation */}
       <header className={`${CONTAINER} flex flex-wrap items-center justify-between gap-4 border-b border-[#171412]/15 py-5`}>
         <Link
@@ -126,7 +126,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
         <InkButton label='Contact' href='/#contact' icon='up-right' />
       </header>
 
-      <main className={`${CONTAINER} space-y-14 py-12 lg:space-y-20 lg:py-16`}>
+      <main className={`${CONTAINER} space-y-12 py-10 pb-16 sm:py-12 lg:space-y-20 lg:py-16 lg:pb-20`}>
         {/* A. PROJECT HEADER */}
         <section aria-labelledby='case-study-title' className='space-y-6 border-b border-[#171412]/15 pb-10'>
           <div className='flex flex-wrap items-center justify-between gap-4'>
@@ -138,7 +138,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
               Back to All Projects
             </Link>
 
-            <div className='flex items-center gap-3'>
+            <div className='flex flex-wrap items-center gap-3'>
               <span className='font-ea-mono rounded-full bg-[#171412] px-3 py-1 text-[11px] font-medium tracking-[0.16em] text-[#f6f4f0] uppercase'>
                 <span className='mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#ff4829] align-middle' />
                 {projectNumber} / {totalProjects}
@@ -149,10 +149,10 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
             </div>
           </div>
 
-          <div className='max-w-4xl'>
+          <div className='max-w-4xl min-w-0'>
             <h1
               id='case-study-title'
-              className='font-ea-display text-3xl leading-[0.98] font-black tracking-[-0.03em] text-[#171412] uppercase sm:text-5xl lg:text-[3.5rem]'
+              className='font-ea-display text-[clamp(1.65rem,6vw,3.5rem)] leading-[1] font-black tracking-[-0.03em] text-[#171412] break-words uppercase'
             >
               {project.title}
             </h1>
@@ -552,8 +552,8 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
       </main>
 
       {/* Site Footer */}
-      <footer className='mt-10 border-t border-[#171412]/15 bg-[#171412] text-[#f6f4f0]'>
-        <div className={`${CONTAINER} flex flex-wrap items-center justify-between gap-4 py-8 font-ea-mono text-[11px] tracking-[0.16em] text-[#f6f4f0]/65 uppercase`}>
+      <footer className='mt-8 border-t border-[#171412]/15 bg-[#171412] text-[#f6f4f0]'>
+        <div className={`${CONTAINER} flex flex-wrap items-center justify-between gap-4 pt-8 pb-[calc(3.5rem+env(safe-area-inset-bottom))] font-ea-mono text-[11px] tracking-[0.16em] text-[#f6f4f0]/65 uppercase sm:pb-[calc(2.5rem+env(safe-area-inset-bottom))]`}>
           <span>© 2026 {CONTACT_INFO.fullName}</span>
           <Link href='/projects' className='inline-flex items-center gap-1.5 text-[#f6f4f0] transition-colors hover:text-[#ff4829]'>
             Back to All Projects

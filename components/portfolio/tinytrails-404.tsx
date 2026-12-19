@@ -82,7 +82,7 @@ export default function App({ mode = 'not-found', onBackHome }: TinyTrails404Pro
 
   return (
     <div
-      className='relative flex h-screen w-full max-w-full flex-col overflow-hidden bg-[#f6f4f0] text-[#171412] antialiased'
+      className='relative flex h-dvh min-h-[100svh] w-full max-w-full flex-col overflow-hidden bg-[#f6f4f0] text-[#171412] antialiased'
       style={{ fontFamily: "var(--font-inter), 'Inter', sans-serif" }}
     >
       {/* Portfolio Homepage-Matched Navbar */}
@@ -188,7 +188,7 @@ export default function App({ mode = 'not-found', onBackHome }: TinyTrails404Pro
         </div>
 
         {/* Bottom Content */}
-        <div className='relative z-20 mt-auto flex flex-col items-center px-4 pb-8 text-center sm:pb-16'>
+        <div className='relative z-20 mt-auto flex flex-col items-center px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] text-center sm:pb-[calc(4rem+env(safe-area-inset-bottom))]'>
           <h1 className='mb-3 text-lg font-medium text-white sm:mb-4 sm:text-xl md:text-2xl'>
             {statusHeading}
           </h1>

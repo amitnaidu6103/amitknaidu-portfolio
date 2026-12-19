@@ -68,8 +68,10 @@ export function ProjectGallery({
   useEffect(() => {
     if (openIndex === null) return
 
-    const prevOverflow = document.documentElement.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    const prevBodyOverflow = document.body.style.overflow
     document.documentElement.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpenIndex(null)
@@ -79,7 +81,8 @@ export function ProjectGallery({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.documentElement.style.overflow = prevOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      document.body.style.overflow = prevBodyOverflow
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [openIndex, setOpenIndex, stepLightbox])
@@ -152,19 +155,15 @@ export function ProjectGallery({
               initial={
                 reduceMotion
                   ? { opacity: 0 }
-                  : { opacity: 0.25, scale: 1.03, filter: 'blur(10px)' }
+                  : { opacity: 0, scale: 0.985 }
               }
-              animate={
-                reduceMotion
-                  ? { opacity: 1 }
-                  : { opacity: 1, scale: 1, filter: 'blur(0px)' }
-              }
+              animate={{ opacity: 1, scale: 1 }}
               exit={
                 reduceMotion
                   ? { opacity: 0 }
-                  : { opacity: 0.2, scale: 0.97, filter: 'blur(8px)' }
+                  : { opacity: 0, scale: 0.99 }
               }
-              transition={{ duration: 0.45, ease: EASE }}
+              transition={{ duration: reduceMotion ? 0 : 0.28, ease: EASE }}
               className='h-full w-full'
             >
               <Image
@@ -179,7 +178,7 @@ export function ProjectGallery({
             </motion.div>
           </AnimatePresence>
 
-          <span className='font-ea-mono pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[#171412]/85 px-3 py-1.5 text-[10px] font-medium tracking-[0.14em] text-[#f6f4f0] uppercase opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100'>
+          <span className='font-ea-mono pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[#171412]/88 px-3 py-1.5 text-[10px] font-medium tracking-[0.14em] text-[#f6f4f0] uppercase opacity-0 transition-opacity duration-300 group-hover:opacity-100'>
             <ExpandIcon className='h-3 w-3 text-[#ff4829]' />
             Click to Expand
           </span>
@@ -203,7 +202,7 @@ export function ProjectGallery({
       </div>
 
       {/* Responsive 16:9 Thumbnail Grid */}
-      <div className='mt-3 grid gap-3 sm:grid-cols-3'>
+      <div className='mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3'>
         {items.map((img, idx) => {
           const focused = idx === activeIndex
           return (
@@ -212,21 +211,14 @@ export function ProjectGallery({
               type='button'
               onClick={() => setActiveIndex(idx)}
               onDoubleClick={() => setOpenIndex(idx)}
-              className='group relative overflow-hidden rounded-[10px] border border-[#171412]/15 bg-[#efe9df] text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#171412]/40'
+              aria-current={focused ? 'true' : undefined}
+              className={`group relative flex flex-col overflow-hidden rounded-[10px] border bg-[#efe9df] text-left transition-all duration-300 hover:-translate-y-0.5 ${
+                focused
+                  ? 'border-[#ff4829] shadow-[0_10px_24px_-14px_rgba(255,72,41,0.38)]'
+                  : 'border-[#171412]/15 hover:border-[#171412]/45'
+              }`}
             >
-              <motion.div
-                animate={
-                  reduceMotion
-                    ? undefined
-                    : {
-                        scale: focused ? 1 : 0.96,
-                        opacity: focused ? 1 : 0.65,
-                        filter: focused ? 'blur(0px)' : 'blur(1.5px)',
-                      }
-                }
-                transition={{ duration: 0.35, ease: EASE }}
-                className='aspect-[16/9] w-full overflow-hidden'
-              >
+              <div className='aspect-[16/9] w-full overflow-hidden bg-[#f6f4f0]'>
                 <Image
                   src={img.src}
                   alt={img.alt}
@@ -234,11 +226,13 @@ export function ProjectGallery({
                   height={540}
                   loading='lazy'
                   unoptimized
-                  className='h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]'
+                  className={`h-full w-full object-cover transition-transform duration-300 ${
+                    focused ? 'scale-[1.02]' : 'group-hover:scale-[1.03]'
+                  }`}
                 />
-              </motion.div>
-              <div className='flex items-center justify-between gap-2 bg-[#fbf9f5] px-3 py-2'>
-                <span className='font-ea-mono truncate text-[10px] font-medium tracking-[0.12em] text-[#171412] uppercase'>
+              </div>
+              <div className='flex w-full items-center justify-between gap-2 border-t border-[#171412]/10 bg-[#fbf9f5] px-2.5 py-2 sm:px-3'>
+                <span className='font-ea-mono truncate text-[10px] font-medium tracking-[0.1em] text-[#171412] uppercase sm:tracking-[0.12em]'>
                   {String(idx + 1).padStart(2, '0')} · {img.label}
                 </span>
                 {focused && (
@@ -261,28 +255,28 @@ export function ProjectGallery({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.2 }}
             onClick={() => setOpenIndex(null)}
             role='dialog'
             aria-modal='true'
             aria-label={`Image preview: ${lightboxItem.label}`}
-            className='fixed inset-0 z-50 flex items-center justify-center bg-[#171412]/88 p-4 backdrop-blur-md sm:p-8'
+            className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-[#171412]/90 p-3 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-6 lg:p-8'
           >
             <motion.div
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 16 }}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 12 }}
               animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.35, ease: EASE }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 10 }}
+              transition={{ duration: 0.28, ease: EASE }}
               onClick={event => event.stopPropagation()}
-              className='relative w-full max-w-[1160px] overflow-hidden rounded-[14px] border border-[#f6f4f0]/15 bg-[#f6f4f0] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)]'
+              className='relative my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-[1160px] flex-col overflow-hidden rounded-[14px] border border-[#f6f4f0]/15 bg-[#f6f4f0] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)]'
             >
-              {/* Lightbox Header */}
-              <div className='flex flex-wrap items-center justify-between gap-3 border-b border-[#171412]/12 bg-[#fbf9f5] px-5 py-3.5'>
-                <div className='flex items-center gap-3'>
-                  <span className='font-ea-mono rounded-full bg-[#171412] px-3 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#f6f4f0] uppercase'>
+              {/* Lightbox Header (always visible) */}
+              <div className='flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-[#171412]/12 bg-[#fbf9f5] px-4 py-3 sm:px-5 sm:py-3.5'>
+                <div className='flex min-w-0 items-center gap-2.5 sm:gap-3'>
+                  <span className='font-ea-mono shrink-0 rounded-full bg-[#171412] px-2.5 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#f6f4f0] uppercase sm:px-3'>
                     {String(openIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
                   </span>
-                  <span className='font-ea-mono text-[11px] font-medium tracking-[0.16em] text-[#ff4829] uppercase'>
+                  <span className='font-ea-mono truncate text-[10.5px] font-medium tracking-[0.14em] text-[#ff4829] uppercase sm:text-[11px] sm:tracking-[0.16em]'>
                     {lightboxItem.label}
                   </span>
                   {lightboxItem.kind && (
@@ -292,7 +286,7 @@ export function ProjectGallery({
                   )}
                 </div>
 
-                <div className='flex items-center gap-2'>
+                <div className='flex shrink-0 items-center gap-2'>
                   <button
                     type='button'
                     onClick={() => stepLightbox(-1)}
@@ -320,23 +314,25 @@ export function ProjectGallery({
                 </div>
               </div>
 
-              {/* Lightbox 16:9 Canvas */}
-              <div className='aspect-[16/9] w-full overflow-hidden bg-[#efe9df]'>
-                <Image
-                  src={lightboxItem.src}
-                  alt={lightboxItem.alt}
-                  width={960}
-                  height={540}
-                  unoptimized
-                  className='h-full w-full object-contain'
-                />
-              </div>
+              {/* Scrollable Image + Caption Body on tight mobile screens */}
+              <div className='flex-1 overflow-y-auto overscroll-contain'>
+                <div className='aspect-[16/9] max-h-[68dvh] w-full overflow-hidden bg-[#efe9df]'>
+                  <Image
+                    src={lightboxItem.src}
+                    alt={lightboxItem.alt}
+                    width={960}
+                    height={540}
+                    unoptimized
+                    className='h-full w-full object-contain'
+                  />
+                </div>
 
-              {/* Lightbox Caption Bar */}
-              <div className='border-t border-[#171412]/12 bg-[#fbf9f5] px-5 py-3.5'>
-                <p className='text-[14px] font-light text-[#171412]/85'>
-                  {lightboxItem.caption}
-                </p>
+                {/* Lightbox Caption Bar */}
+                <div className='border-t border-[#171412]/12 bg-[#fbf9f5] px-4 py-3 sm:px-5 sm:py-3.5'>
+                  <p className='text-[13.5px] leading-[1.55] font-light text-[#171412]/85 sm:text-[14px]'>
+                    {lightboxItem.caption}
+                  </p>
+                </div>
               </div>
             </motion.div>
           </motion.div>

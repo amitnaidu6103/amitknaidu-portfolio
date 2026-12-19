@@ -46,7 +46,7 @@ export default function Home() {
   return (
     <PortfolioStatusGuard>
       <JsonLd data={HOME_JSON_LD} />
-      <main className='min-h-screen bg-[#f6f4f0] text-[#171412]'>
+      <main className='min-h-dvh bg-[#f6f4f0] text-[#171412]'>
         <Elias {...PORTFOLIO_HERO_PROPS} />
         <PortfolioSections />
       </main>

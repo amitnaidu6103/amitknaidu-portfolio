@@ -181,18 +181,18 @@ export function MultiDisciplinaryProfile() {
     <div ref={sectionRef} className='bg-[#F6F4F0] text-[#171412]'>
       {/* 01 / PROFILE — Multi-Disciplinary Focus Header */}
       <motion.div
-        initial={{ opacity: 0, y: 18 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={reduceMotion ? { opacity: 1, y: 0 } : undefined}
         whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.2 }}
-        transition={{ duration: reduceMotion ? 0 : 0.65, ease: EASE }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: reduceMotion ? 0 : 0.55, ease: EASE }}
         className='mb-8 flex flex-col gap-3 border-b border-[#171412]/15 pb-5 md:mb-10 md:flex-row md:items-end md:justify-between'
       >
         <div>
           <p className='font-ea-mono text-[11px] font-medium tracking-[0.22em] text-[#77716E] uppercase'>
             <span className='text-[#FF4829]'>01</span> / Profile
           </p>
-          <h2 className='font-ea-display mt-2 text-3xl font-black tracking-[-0.03em] text-[#171412] uppercase sm:text-4xl lg:text-5xl'>
+          <h2 className='font-ea-display mt-2 text-[clamp(1.65rem,5vw,3rem)] leading-[1.02] font-black tracking-[-0.03em] text-[#171412] uppercase'>
             Multi-Disciplinary Focus
           </h2>
         </div>
@@ -208,8 +208,8 @@ export function MultiDisciplinaryProfile() {
             initial={{ opacity: 0, y: 16 }}
             animate={reduceMotion ? { opacity: 1, y: 0 } : undefined}
             whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.15 }}
-            transition={{ duration: reduceMotion ? 0 : 0.65, ease: EASE }}
+            viewport={{ once: true, amount: 0.06 }}
+            transition={{ duration: reduceMotion ? 0 : 0.55, ease: EASE }}
             className='rounded-[12px] border border-[#171412]/18 bg-[#efe9df]/70 p-5 sm:p-6'
           >
             <div className='text-center'>

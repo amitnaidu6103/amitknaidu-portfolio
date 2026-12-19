@@ -3,7 +3,7 @@ const CONTAINER =
 
 export default function ProjectsLoading() {
   return (
-    <div className='min-h-screen bg-[#f6f4f0] font-ea-sans text-[#171412]'>
+    <div className='min-h-dvh bg-[#f6f4f0] font-ea-sans text-[#171412]'>
       <header className={`${CONTAINER} flex items-center justify-between border-b border-[#171412]/15 py-5`}>
         <span className='font-ea-display text-2xl font-black tracking-[-0.045em] text-[#ff4829] uppercase sm:text-3xl'>
           Naidu
