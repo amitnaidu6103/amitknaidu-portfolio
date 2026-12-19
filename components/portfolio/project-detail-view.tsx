@@ -138,7 +138,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
               Back to All Projects
             </Link>
 
-            <div className='flex flex-wrap items-center gap-3'>
+            <div className='flex flex-wrap items-center justify-center gap-3 md:justify-start'>
               <span className='font-ea-mono rounded-full bg-[#171412] px-3 py-1 text-[11px] font-medium tracking-[0.16em] text-[#f6f4f0] uppercase'>
                 <span className='mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#ff4829] align-middle' />
                 {projectNumber} / {totalProjects}
@@ -174,7 +174,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
               ))}
             </ul>
 
-            <div className='flex flex-wrap items-center gap-3'>
+            <div className='flex flex-wrap items-center justify-center gap-3 md:justify-start'>
               {project.githubUrl ? (
                 <InkButton label='GitHub Repo' href={project.githubUrl} icon='up-right' />
               ) : (
@@ -220,7 +220,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
                   loading='eager'
                   priority
                   unoptimized
-                  className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]'
+                  className='h-full w-full bg-[#f6f4f0] object-contain transition-transform duration-500 group-hover:scale-[1.015]'
                 />
                 <span className='font-ea-mono pointer-events-none absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-[#171412]/85 px-3.5 py-1.5 text-[10.5px] font-medium tracking-[0.14em] text-[#f6f4f0] uppercase opacity-0 transition-opacity duration-300 group-hover:opacity-100'>
                   <ExpandIcon className='h-3.5 w-3.5 text-[#ff4829]' />
@@ -498,7 +498,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
 
         {/* Related Projects */}
         <section aria-labelledby='related-heading' className='border-t border-[#171412]/15 pt-10'>
-          <div className='mb-8 flex flex-wrap items-end justify-between gap-4'>
+          <div className='mb-8 flex flex-col items-center justify-center gap-4 text-center md:flex-row md:items-end md:justify-between md:text-left'>
             <div>
               <p className='font-ea-mono text-[11px] font-medium tracking-[0.22em] text-[#77716e] uppercase'>
                 <span className='text-[#ff4829]'>07</span> / Continue Exploring
@@ -525,7 +525,7 @@ export function ProjectDetailView({ project }: { project: ProjectItem }) {
         {/* I. CASE STUDY PAGINATION FOOTER */}
         <nav
           aria-label='Project case study navigation'
-          className='flex flex-wrap items-center justify-between gap-4 border-t border-[#171412]/15 pt-8'
+          className='flex flex-col items-center justify-center gap-4 border-t border-[#171412]/15 pt-8 md:flex-row md:justify-between'
         >
           <Link href={`/projects/${prevProject.id}`} className='ea-cta'>
             <span className='ea-cta-label'>Prev: {prevProject.shortLabel}</span>

@@ -117,6 +117,7 @@ export function ProjectCard({
         <Link
           href={`/projects/${project.id}`}
           onClick={event => event.stopPropagation()}
+          onKeyDown={event => event.stopPropagation()}
           aria-label={`View full details for ${project.title}`}
           className='inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.1em] text-[#171412] uppercase transition-colors hover:text-[#ff4829]'
         >

@@ -365,8 +365,8 @@ export function MultiDisciplinaryProfile() {
                   </div>
                 </div>
 
-                {/* Bottom Divider Bar inside Right Showcase Box: Role Counter + Explore Projects CTA */}
-                <div className='mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#171412]/14 pt-6'>
+                {/* Bottom Divider Bar inside Right Showcase Box: centered CTA below 768px, split on 768px+ */}
+                <div className='mt-8 flex flex-col items-center justify-center gap-4 border-t border-[#171412]/14 pt-6 text-center md:flex-row md:justify-between md:text-left'>
                   <span className='font-ea-mono rounded-full border border-[#171412]/12 bg-[#fbf9f5] px-3 py-1 text-[10px] font-medium tracking-[0.16em] text-[#FF4829] uppercase'>
                     Role {activeSlide.number} / 0{FOCUS_SLIDES.length}
                   </span>

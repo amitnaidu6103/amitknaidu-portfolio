@@ -1,12 +1,16 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import Link from 'next/link'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from 'lucide-react'
 import { TechIcon } from '@/components/portfolio/tech-icons'
+import { useBodyScrollLock } from '@/lib/use-scroll-lock'
 import type { ProjectItem } from '@/data/portfolio'
+
+const noopSubscribe = () => () => {}
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -23,21 +27,27 @@ export function ProjectDetailModal({
   onSelect,
   onClose,
 }: ProjectDetailModalProps) {
-  const overlayRef = useRef<HTMLDivElement>(null)
+  const scrollBodyRef = useRef<HTMLDivElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null)
+
   const [imageSelection, setImageSelection] = useState<{ projectId: string | null; index: number }>({
     projectId: null,
     index: 0,
   })
   const reduceMotion = useReducedMotion()
+  const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false)
 
   const activeIndex = selectedId ? projects.findIndex(p => p.id === selectedId) : -1
   const project = activeIndex >= 0 ? projects[activeIndex] : null
+  const isOpen = Boolean(project)
 
   useEffect(() => {
     if (project?.id) {
-      overlayRef.current?.scrollTo({ top: 0, behavior: 'auto' })
+      scrollBodyRef.current?.scrollTo({ top: 0, behavior: 'auto' })
     }
   }, [project?.id])
+
   const activeImageIndex =
     project && imageSelection.projectId === project.id ? imageSelection.index : 0
   const setActiveImageIndex = (updater: number | ((prev: number) => number)) => {
@@ -52,88 +62,116 @@ export function ProjectDetailModal({
   const nextProject =
     activeIndex >= 0 ? projects[(activeIndex + 1) % projects.length] : null
 
-  // Keyboard navigation: Escape closes, Left/Right switches projects
-  useEffect(() => {
-    if (!project) return
+  const onSelectRef = useRef(onSelect)
+  const onCloseRef = useRef(onClose)
+  const prevProjectRef = useRef(prevProject)
+  const nextProjectRef = useRef(nextProject)
 
-    const prevHtmlOverflow = document.documentElement.style.overflow
-    const prevBodyOverflow = document.body.style.overflow
-    document.documentElement.style.overflow = 'hidden'
-    document.body.style.overflow = 'hidden'
+  useEffect(() => {
+    onSelectRef.current = onSelect
+    onCloseRef.current = onClose
+    prevProjectRef.current = prevProject
+    nextProjectRef.current = nextProject
+  })
+
+  // Lock background page scroll cleanly without re-running across Prev/Next project switches
+  useBodyScrollLock(isOpen)
+
+  // Manage keyboard shortcuts & dialog focus without re-binding when project switches
+  useEffect(() => {
+    if (!isOpen) return
+
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus({ preventScroll: true })
+    }, 20)
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-      if (event.key === 'ArrowLeft' && prevProject) onSelect(prevProject.id)
-      if (event.key === 'ArrowRight' && nextProject) onSelect(nextProject.id)
+      if (event.key === 'Escape') {
+        onCloseRef.current()
+      } else if (event.key === 'ArrowLeft' && prevProjectRef.current) {
+        onSelectRef.current(prevProjectRef.current.id)
+      } else if (event.key === 'ArrowRight' && nextProjectRef.current) {
+        onSelectRef.current(nextProjectRef.current.id)
+      }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow
-      document.body.style.overflow = prevBodyOverflow
+      window.clearTimeout(focusTimer)
       window.removeEventListener('keydown', handleKeyDown)
+      previouslyFocusedRef.current?.focus({ preventScroll: true })
+      previouslyFocusedRef.current = null
     }
-  }, [project, prevProject, nextProject, onSelect, onClose])
+  }, [isOpen])
 
-  return (
+  if (!isClient) return null
+
+  return createPortal(
     <AnimatePresence>
       {project && (
         <motion.div
-          ref={overlayRef}
           key='project-detail-backdrop'
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          className='fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-[#171412]/82 p-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6 lg:p-10'
-          onClick={onClose}
+          transition={{ duration: 0.22 }}
+          className='fixed inset-0 z-[100] flex items-start justify-center overflow-hidden bg-[#171412]/82 p-2.5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-6 sm:pt-8 lg:p-10'
+          onClick={() => onCloseRef.current()}
         >
           <motion.div
             key='project-detail-sheet'
             role='dialog'
             aria-modal='true'
             aria-labelledby='project-detail-title'
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.99 }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.99 }}
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.99 }}
-            transition={{ duration: reduceMotion ? 0 : 0.35, ease: EASE }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.99 }}
+            transition={{ duration: reduceMotion ? 0 : 0.3, ease: EASE }}
             onClick={event => event.stopPropagation()}
-            className='relative my-auto w-full max-w-[1180px] overflow-hidden rounded-[16px] border border-[#171412]/20 bg-[#f6f4f0] font-ea-sans text-[#171412] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.55)]'
+            className='relative flex max-h-[calc(100dvh-1.5rem-env(safe-area-inset-bottom))] w-full max-w-[1180px] flex-col overflow-hidden rounded-[16px] border border-[#171412]/20 bg-[#f6f4f0] font-ea-sans text-[#171412] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.55)] sm:max-h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] lg:max-h-[calc(100dvh-5rem)]'
           >
-            {/* Sticky Top Bar */}
-            <div className='sticky top-0 z-20 border-b border-[#171412]/15 bg-[#f6f4f0]'>
-              <div className='flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8'>
-                <div className='flex items-center gap-3'>
-                  <span className='font-ea-mono rounded-full bg-[#171412] px-3 py-1 text-[11px] font-medium tracking-[0.16em] text-[#f6f4f0] uppercase'>
+            {/* Pinned Top Header (always accessible while scrolling modal body) */}
+            <div className='shrink-0 border-b border-[#171412]/15 bg-[#f6f4f0]'>
+              <div className='flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-8 sm:py-4'>
+                <div className='flex min-w-0 items-center gap-2.5 sm:gap-3'>
+                  <span className='font-ea-mono shrink-0 rounded-full bg-[#171412] px-3 py-1 text-[11px] font-medium tracking-[0.16em] text-[#f6f4f0] uppercase'>
                     <span className='mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#ff4829] align-middle' />
                     {String(activeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
                   </span>
-                  <span className='font-ea-mono text-[11px] font-medium tracking-[0.18em] text-[#ff4829] uppercase'>
+                  <span className='font-ea-mono truncate text-[10.5px] font-medium tracking-[0.16em] text-[#ff4829] uppercase sm:text-[11px] sm:tracking-[0.18em]'>
                     {project.category}
                   </span>
                 </div>
 
                 <button
+                  ref={closeButtonRef}
                   type='button'
-                  onClick={onClose}
+                  onClick={() => onCloseRef.current()}
                   aria-label='Close project details'
-                  className='inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#ff4829] text-[#f6f4f0] transition-transform hover:scale-105'
+                  className='inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff4829] text-[#f6f4f0] transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171412]'
                 >
                   <XIcon className='h-4 w-4' />
                 </button>
               </div>
             </div>
 
-            {/* Main Content */}
-            <AnimatePresence mode='wait'>
-              <motion.div
-                key={project.id}
-                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-                animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
-                transition={{ duration: reduceMotion ? 0 : 0.28, ease: EASE }}
-                className='space-y-8 p-4 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:space-y-10 sm:p-8 lg:p-10'
-              >
+            {/* Dedicated Internal Scrollable Body */}
+            <div
+              ref={scrollBodyRef}
+              className='flex-1 overflow-y-auto overscroll-contain touch-pan-y'
+              style={{ WebkitOverflowScrolling: 'touch' }}
+            >
+              <AnimatePresence mode='wait'>
+                <motion.div
+                  key={project.id}
+                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                  animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.25, ease: EASE }}
+                  className='space-y-8 p-4 pb-[calc(1.75rem+env(safe-area-inset-bottom))] sm:space-y-10 sm:p-8 lg:p-10'
+                >
                 {/* Header & Summary */}
                 <div className='grid gap-6 border-b border-[#171412]/12 pb-8 lg:grid-cols-12 lg:items-end'>
                   <div className='min-w-0 lg:col-span-8'>
@@ -359,12 +397,12 @@ export function ProjectDetailModal({
                   </div>
                 </div>
 
-                {/* Bottom Switcher Footer */}
-                <div className='flex flex-wrap items-center justify-between gap-4 border-t border-[#171412]/15 pt-6'>
+                {/* Bottom Switcher Footer: centered on mobile (<768px), split on desktop */}
+                <div className='flex flex-col items-center justify-center gap-4 border-t border-[#171412]/15 pt-6 md:flex-row md:justify-between'>
                   {prevProject ? (
                     <button
                       type='button'
-                      onClick={() => onSelect(prevProject.id)}
+                      onClick={() => onSelectRef.current(prevProject.id)}
                       className='ea-cta'
                     >
                       <span className='ea-cta-label'>Prev: {prevProject.shortLabel}</span>
@@ -373,12 +411,12 @@ export function ProjectDetailModal({
                         <ArrowLeftIcon className='ea-cta-arrow ea-cta-arrow-in' strokeWidth={2} />
                       </span>
                     </button>
-                  ) : <span />}
+                  ) : <span className='hidden md:block' />}
 
                   <Link
                     href={`/projects/${project.id}`}
-                    onClick={onClose}
-                    className='font-ea-mono inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.16em] text-[#171412] uppercase transition-colors hover:text-[#ff4829]'
+                    onClick={() => onCloseRef.current()}
+                    className='font-ea-mono inline-flex min-h-10 items-center gap-1.5 text-[11px] font-medium tracking-[0.16em] text-[#171412] uppercase transition-colors hover:text-[#ff4829]'
                   >
                     Open Full Page
                     <ArrowUpRightIcon className='h-3.5 w-3.5 text-[#ff4829]' />
@@ -387,7 +425,7 @@ export function ProjectDetailModal({
                   {nextProject && (
                     <button
                       type='button'
-                      onClick={() => onSelect(nextProject.id)}
+                      onClick={() => onSelectRef.current(nextProject.id)}
                       className='ea-cta'
                     >
                       <span className='ea-cta-label'>Next: {nextProject.shortLabel}</span>
@@ -400,9 +438,11 @@ export function ProjectDetailModal({
                 </div>
               </motion.div>
             </AnimatePresence>
+            </div>
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   )
 }

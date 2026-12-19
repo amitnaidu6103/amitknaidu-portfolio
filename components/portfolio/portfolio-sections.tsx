@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import type { MotionValue } from 'motion/react'
 import {
   ArrowUpRightIcon,
   CheckIcon,
@@ -66,26 +67,75 @@ const SectionHeader = ({
   </motion.div>
 )
 
+const DESKTOP_QUERY = '(min-width: 1024px)'
+
+function subscribeDesktopQuery(callback: () => void) {
+  const mql = window.matchMedia(DESKTOP_QUERY)
+  mql.addEventListener('change', callback)
+  return () => mql.removeEventListener('change', callback)
+}
+
+function useIsDesktop() {
+  return useSyncExternalStore(
+    subscribeDesktopQuery,
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => false,
+  )
+}
+
 function ExperienceCard({
   exp,
   index,
+  total,
+  progress,
+  isDesktop,
   reduceMotion,
 }: {
   exp: ExperienceItem
   index: number
+  total: number
+  progress: MotionValue<number>
+  isDesktop: boolean
   reduceMotion: boolean | null
 }) {
+  const isLast = index === total - 1
+  const targetScale = 1 - (total - 1 - index) * 0.032
+  const rangeStart = index / total
+  const scale = useTransform(progress, [rangeStart, 1], [1, targetScale])
+  const yShift = useTransform(progress, [rangeStart, 1], [0, -(total - 1 - index) * 6])
+  const stickyActive = isDesktop
+
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 18 }}
-      animate={reduceMotion ? { opacity: 1, y: 0 } : undefined}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : index * 0.05, ease: EASE }}
-      className={`flex flex-col justify-between rounded-[14px] border border-[#171412]/16 shadow-[0_18px_40px_-28px_rgba(23,20,18,0.22)] transition-colors ${
-        index % 2 === 0 ? 'bg-[#fbf9f5]' : 'bg-[#efe9df]'
-      }`}
+    <div
+      className={isLast ? 'lg:sticky' : 'lg:sticky lg:mb-40 xl:mb-48'}
+      style={
+        stickyActive
+          ? {
+              top: `${24 + index * 48}px`,
+              zIndex: index + 1,
+            }
+          : undefined
+      }
     >
+      <motion.article
+        initial={{ opacity: 0, y: 18 }}
+        animate={reduceMotion ? { opacity: 1, y: 0 } : undefined}
+        whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 'some' }}
+        transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : index * 0.04, ease: EASE }}
+        style={
+          stickyActive && !reduceMotion
+            ? {
+                scale,
+                y: yShift,
+                transformOrigin: 'top center',
+              }
+            : undefined
+        }
+        className={`flex min-h-0 flex-col justify-between rounded-[14px] border border-[#171412]/16 shadow-[0_-12px_30px_-18px_rgba(23,20,18,0.18),0_20px_48px_-26px_rgba(23,20,18,0.26)] transition-colors lg:min-h-[420px] xl:min-h-[450px] ${
+          index % 2 === 0 ? 'bg-[#fbf9f5]' : 'bg-[#efe9df]'
+        }`}
+      >
       {/* Top tab bar */}
       <div className='flex flex-wrap items-center justify-between gap-3 border-b border-[#171412]/12 px-5 py-4 sm:px-8 lg:px-10'>
         <div className='flex min-w-0 items-center gap-2.5 sm:gap-3'>
@@ -161,19 +211,29 @@ function ExperienceCard({
         </div>
       </div>
     </motion.article>
+    </div>
   )
 }
 
 function InternshipStack() {
+  const stackRef = useRef<HTMLDivElement>(null)
+  const isDesktop = useIsDesktop()
   const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: stackRef,
+    offset: ['start start', 'end end'],
+  })
 
   return (
-    <div className='space-y-6 lg:space-y-8'>
+    <div ref={stackRef} className='relative space-y-6 pb-4 lg:space-y-0 lg:pb-8'>
       {EXPERIENCES.map((exp, idx) => (
         <ExperienceCard
           key={`${exp.company}-${exp.role}`}
           exp={exp}
           index={idx}
+          total={EXPERIENCES.length}
+          progress={scrollYProgress}
+          isDesktop={isDesktop}
           reduceMotion={reduceMotion}
         />
       ))}
@@ -247,7 +307,7 @@ export function PortfolioSections() {
           ))}
         </div>
 
-        <div className='mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#171412]/12 pt-8'>
+        <div className='mt-10 flex flex-col items-center justify-center gap-4 border-t border-[#171412]/12 pt-8 text-center md:flex-row md:justify-between md:text-left'>
           <p className='font-ea-mono text-[11px] tracking-[0.18em] text-[#77716e] uppercase'>
             Showing {String(featuredProjects.length).padStart(2, '0')} of {String(PROJECTS.length).padStart(2, '0')} Featured Systems
           </p>
@@ -331,7 +391,7 @@ export function PortfolioSections() {
               </p>
 
               {/* Social & quick action InkButtons matching portfolio style */}
-              <div className='mt-7 flex flex-wrap items-center gap-3'>
+              <div className='mt-7 flex flex-wrap items-center justify-center gap-3 md:justify-start'>
                 <InkButton
                   label='LinkedIn'
                   href={CONTACT_INFO.linkedin}
@@ -445,8 +505,8 @@ export function PortfolioSections() {
           </div>
 
           {/* Footer Navigation & Copyright */}
-          <div className='mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-[#f6f4f0]/12 pt-6'>
-            <nav aria-label='Footer navigation' className='font-ea-mono flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] tracking-[0.16em] text-[#f6f4f0]/65 uppercase'>
+          <div className='mt-12 flex flex-col items-center justify-center gap-5 border-t border-[#f6f4f0]/12 pt-6 text-center md:flex-row md:justify-between md:text-left'>
+            <nav aria-label='Footer navigation' className='font-ea-mono flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] tracking-[0.16em] text-[#f6f4f0]/65 uppercase md:justify-start'>
               <a href='#profile' className='transition-colors hover:text-[#ff4829]'>Profile</a>
               <a href='#experience' className='transition-colors hover:text-[#ff4829]'>Experience</a>
               <a href='#projects' className='transition-colors hover:text-[#ff4829]'>Projects</a>

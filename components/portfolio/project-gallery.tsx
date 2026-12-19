@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
@@ -10,6 +11,9 @@ import {
   InfoIcon,
   XIcon,
 } from 'lucide-react'
+import { useBodyScrollLock } from '@/lib/use-scroll-lock'
+
+const noopSubscribe = () => () => {}
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -42,9 +46,14 @@ export function ProjectGallery({
   const [activeIndex, setActiveIndex] = useState(0)
   const [internalLightboxIndex, setInternalLightboxIndex] = useState<number | null>(null)
   const reduceMotion = useReducedMotion()
+  const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false)
+  const lightboxScrollRef = useRef<HTMLDivElement>(null)
+  const lightboxCloseRef = useRef<HTMLButtonElement>(null)
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null)
 
   const isControlled = controlledIndex !== undefined
   const openIndex = isControlled ? controlledIndex : internalLightboxIndex
+  const isLightboxOpen = openIndex !== null && items.length > 0
 
   const setOpenIndex = useCallback(
     (next: number | null) => {
@@ -65,27 +74,44 @@ export function ProjectGallery({
     [openIndex, items.length, setOpenIndex],
   )
 
+  const setOpenIndexRef = useRef(setOpenIndex)
+  const stepLightboxRef = useRef(stepLightbox)
   useEffect(() => {
-    if (openIndex === null) return
+    setOpenIndexRef.current = setOpenIndex
+    stepLightboxRef.current = stepLightbox
+  })
 
-    const prevHtmlOverflow = document.documentElement.style.overflow
-    const prevBodyOverflow = document.body.style.overflow
-    document.documentElement.style.overflow = 'hidden'
-    document.body.style.overflow = 'hidden'
+  useEffect(() => {
+    if (openIndex !== null) {
+      lightboxScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' })
+    }
+  }, [openIndex])
+
+  useBodyScrollLock(isLightboxOpen)
+
+  useEffect(() => {
+    if (!isLightboxOpen) return
+
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const focusTimer = window.setTimeout(() => {
+      lightboxCloseRef.current?.focus({ preventScroll: true })
+    }, 20)
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenIndex(null)
-      if (event.key === 'ArrowLeft') stepLightbox(-1)
-      if (event.key === 'ArrowRight') stepLightbox(1)
+      if (event.key === 'Escape') setOpenIndexRef.current(null)
+      if (event.key === 'ArrowLeft') stepLightboxRef.current(-1)
+      if (event.key === 'ArrowRight') stepLightboxRef.current(1)
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow
-      document.body.style.overflow = prevBodyOverflow
+      window.clearTimeout(focusTimer)
       window.removeEventListener('keydown', handleKeyDown)
+      previouslyFocusedRef.current?.focus({ preventScroll: true })
+      previouslyFocusedRef.current = null
     }
-  }, [openIndex, setOpenIndex, stepLightbox])
+  }, [isLightboxOpen])
 
   if (items.length === 0) return null
 
@@ -173,7 +199,7 @@ export function ProjectGallery({
                 height={540}
                 loading='lazy'
                 unoptimized
-                className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]'
+                className='h-full w-full bg-[#f6f4f0] object-contain transition-transform duration-500 group-hover:scale-[1.015]'
               />
             </motion.div>
           </AnimatePresence>
@@ -247,97 +273,106 @@ export function ProjectGallery({
         })}
       </div>
 
-      {/* Clickable Fullscreen Lightbox Modal */}
-      <AnimatePresence>
-        {lightboxItem && openIndex !== null && (
-          <motion.div
-            key='project-gallery-lightbox'
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setOpenIndex(null)}
-            role='dialog'
-            aria-modal='true'
-            aria-label={`Image preview: ${lightboxItem.label}`}
-            className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-[#171412]/90 p-3 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-6 lg:p-8'
-          >
-            <motion.div
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 12 }}
-              animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 10 }}
-              transition={{ duration: 0.28, ease: EASE }}
-              onClick={event => event.stopPropagation()}
-              className='relative my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-[1160px] flex-col overflow-hidden rounded-[14px] border border-[#f6f4f0]/15 bg-[#f6f4f0] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)]'
-            >
-              {/* Lightbox Header (always visible) */}
-              <div className='flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-[#171412]/12 bg-[#fbf9f5] px-4 py-3 sm:px-5 sm:py-3.5'>
-                <div className='flex min-w-0 items-center gap-2.5 sm:gap-3'>
-                  <span className='font-ea-mono shrink-0 rounded-full bg-[#171412] px-2.5 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#f6f4f0] uppercase sm:px-3'>
-                    {String(openIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
-                  </span>
-                  <span className='font-ea-mono truncate text-[10.5px] font-medium tracking-[0.14em] text-[#ff4829] uppercase sm:text-[11px] sm:tracking-[0.16em]'>
-                    {lightboxItem.label}
-                  </span>
-                  {lightboxItem.kind && (
-                    <span className='font-ea-mono hidden rounded-full border border-[#171412]/15 bg-[#efe9df] px-2.5 py-0.5 text-[9.5px] tracking-[0.12em] text-[#77716e] uppercase sm:inline-block'>
-                      {lightboxItem.kind}
-                    </span>
-                  )}
-                </div>
+      {/* Clickable Fullscreen Lightbox Modal rendered via Portal */}
+      {isClient &&
+        createPortal(
+          <AnimatePresence>
+            {lightboxItem && openIndex !== null && (
+              <motion.div
+                key='project-gallery-lightbox'
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => setOpenIndex(null)}
+                role='dialog'
+                aria-modal='true'
+                aria-label={`Image preview: ${lightboxItem.label}`}
+                className='fixed inset-0 z-[110] flex items-start justify-center overflow-hidden bg-[#171412]/90 p-2.5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:items-center sm:p-6 lg:p-8'
+              >
+                <motion.div
+                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 12 }}
+                  animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 10 }}
+                  transition={{ duration: 0.28, ease: EASE }}
+                  onClick={event => event.stopPropagation()}
+                  className='relative flex max-h-[calc(100dvh-2rem-env(safe-area-inset-bottom))] w-full max-w-[1160px] flex-col overflow-hidden rounded-[14px] border border-[#f6f4f0]/15 bg-[#f6f4f0] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)]'
+                >
+                  {/* Lightbox Header (always pinned) */}
+                  <div className='flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-[#171412]/12 bg-[#fbf9f5] px-4 py-3 sm:px-5 sm:py-3.5'>
+                    <div className='flex min-w-0 items-center gap-2.5 sm:gap-3'>
+                      <span className='font-ea-mono shrink-0 rounded-full bg-[#171412] px-2.5 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#f6f4f0] uppercase sm:px-3'>
+                        {String(openIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+                      </span>
+                      <span className='font-ea-mono truncate text-[10.5px] font-medium tracking-[0.14em] text-[#ff4829] uppercase sm:text-[11px] sm:tracking-[0.16em]'>
+                        {lightboxItem.label}
+                      </span>
+                      {lightboxItem.kind && (
+                        <span className='font-ea-mono hidden rounded-full border border-[#171412]/15 bg-[#efe9df] px-2.5 py-0.5 text-[9.5px] tracking-[0.12em] text-[#77716e] uppercase sm:inline-block'>
+                          {lightboxItem.kind}
+                        </span>
+                      )}
+                    </div>
 
-                <div className='flex shrink-0 items-center gap-2'>
-                  <button
-                    type='button'
-                    onClick={() => stepLightbox(-1)}
-                    aria-label='Previous image in lightbox'
-                    className='inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#171412]/25 text-[#171412] transition-colors hover:border-[#171412] hover:bg-[#171412] hover:text-[#f6f4f0]'
-                  >
-                    <ChevronLeftIcon className='h-4 w-4' />
-                  </button>
-                  <button
-                    type='button'
-                    onClick={() => stepLightbox(1)}
-                    aria-label='Next image in lightbox'
-                    className='inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#171412]/25 text-[#171412] transition-colors hover:border-[#171412] hover:bg-[#171412] hover:text-[#f6f4f0]'
-                  >
-                    <ChevronRightIcon className='h-4 w-4' />
-                  </button>
-                  <button
-                    type='button'
-                    onClick={() => setOpenIndex(null)}
-                    aria-label='Close image lightbox'
-                    className='inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#ff4829] text-[#f6f4f0] transition-transform hover:scale-105'
-                  >
-                    <XIcon className='h-4 w-4' />
-                  </button>
-                </div>
-              </div>
+                    <div className='flex shrink-0 items-center gap-2'>
+                      <button
+                        type='button'
+                        onClick={() => stepLightbox(-1)}
+                        aria-label='Previous image in lightbox'
+                        className='inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#171412]/25 text-[#171412] transition-colors hover:border-[#171412] hover:bg-[#171412] hover:text-[#f6f4f0]'
+                      >
+                        <ChevronLeftIcon className='h-4 w-4' />
+                      </button>
+                      <button
+                        type='button'
+                        onClick={() => stepLightbox(1)}
+                        aria-label='Next image in lightbox'
+                        className='inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#171412]/25 text-[#171412] transition-colors hover:border-[#171412] hover:bg-[#171412] hover:text-[#f6f4f0]'
+                      >
+                        <ChevronRightIcon className='h-4 w-4' />
+                      </button>
+                      <button
+                        ref={lightboxCloseRef}
+                        type='button'
+                        onClick={() => setOpenIndex(null)}
+                        aria-label='Close image lightbox'
+                        className='inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#ff4829] text-[#f6f4f0] transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171412]'
+                      >
+                        <XIcon className='h-4 w-4' />
+                      </button>
+                    </div>
+                  </div>
 
-              {/* Scrollable Image + Caption Body on tight mobile screens */}
-              <div className='flex-1 overflow-y-auto overscroll-contain'>
-                <div className='aspect-[16/9] max-h-[68dvh] w-full overflow-hidden bg-[#efe9df]'>
-                  <Image
-                    src={lightboxItem.src}
-                    alt={lightboxItem.alt}
-                    width={960}
-                    height={540}
-                    unoptimized
-                    className='h-full w-full object-contain'
-                  />
-                </div>
+                  {/* Independent Scrollable Image + Caption Body */}
+                  <div
+                    ref={lightboxScrollRef}
+                    className='flex-1 overflow-y-auto overscroll-contain touch-pan-y'
+                    style={{ WebkitOverflowScrolling: 'touch' }}
+                  >
+                    <div className='aspect-[16/9] max-h-[68dvh] w-full overflow-hidden bg-[#efe9df]'>
+                      <Image
+                        src={lightboxItem.src}
+                        alt={lightboxItem.alt}
+                        width={960}
+                        height={540}
+                        unoptimized
+                        className='h-full w-full object-contain'
+                      />
+                    </div>
 
-                {/* Lightbox Caption Bar */}
-                <div className='border-t border-[#171412]/12 bg-[#fbf9f5] px-4 py-3 sm:px-5 sm:py-3.5'>
-                  <p className='text-[13.5px] leading-[1.55] font-light text-[#171412]/85 sm:text-[14px]'>
-                    {lightboxItem.caption}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+                    {/* Lightbox Caption Bar */}
+                    <div className='border-t border-[#171412]/12 bg-[#fbf9f5] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5'>
+                      <p className='text-[13.5px] leading-[1.55] font-light text-[#171412]/85 sm:text-[14px]'>
+                        {lightboxItem.caption}
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   )
 }
